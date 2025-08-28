@@ -1,0 +1,3015 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Quant X Battle Arena - Competitive Leaderboard&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { font-family: 'Inter', sans-serif; background-color: #0a0a0a; color: #e2e8f0; overflow-y: auto; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hud-border { border: 1px solid rgba(0, 255, 255, 0.3); background: rgba(10, 25, 47, 0.5); backdrop-filter: blur(5px); box-shadow: 0 0 15px rgba(0, 255, 255, 0.1); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hp-bar-container { background-color: rgba(0,0,0,0.4); border: 1px solid #4a5568; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hp-bar { transition: width 0.3s ease-in-out; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.battle-log { height: 100px; font-family: monospace; font-size: 0.8rem; border: 1px solid #2d3748; background-color: rgba(0,0,0,0.5); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.battle-log p { padding: 2px 8px; border-bottom: 1px solid #1a202c; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.stat-value { color: #00ffff; font-weight: 700; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.glowing-text { text-shadow: 0 0 8px #00ffff, 0 0 12px #00ffff; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn { transition: all 0.3s ease; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-primary { background: linear-gradient(45deg, #00ffff, #0077ff); box-shadow: 0 0 10px rgba(0, 255, 255, 0.3), inset 0 0 5px rgba(255, 255, 255, 0.2); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(0, 255, 255, 0.6), inset 0 0 8px rgba(255, 255, 255, 0.3); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-secondary { background: linear-gradient(45deg, #4a5568, #2d3748); border: 1px solid #4a5568; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-secondary:hover { transform: translateY(-2px); border-color: #00ffff; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.positive { color: #4ade80; } .negative { color: #f87171; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.avatar-container { position: relative; width: 80px; height: 80px; margin: 0 auto; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.avatar { width: 100%; height: 100%; transition: transform 0.3s ease-in-out; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.avatar.damaged { animation: shake 0.3s both; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.avatar.crit-hit { animation: crit-pulse 0.5s ease-out; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.avatar.fighting { animation: fight-clash 1.2s ease-in-out; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.floating-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold; opacity: 0; animation: float-up 1.5s ease-out forwards; pointer-events: none; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.modal-backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.spinner { border-top-color: #00ffff; animation: spin 1s linear infinite; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.weapon-icon { transition: all 0.2s ease-in-out; border: 2px solid transparent; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.weapon-icon:hover { transform: scale(1.1); border-color: #00ffff; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.weapon-icon.selected { border-color: #00ffff; box-shadow: 0 0 15px #00ffff; transform: scale(1.05); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.fusion-particle { position: absolute; z-index: 100; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.leaderboard-rank { font-size: 1.5rem; font-weight: 900; color: #00ffff; text-shadow: 0 0 5px #00ffff; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes spin { to { transform: rotate(360deg); } }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes crit-pulse { 0% { filter: drop-shadow(0 0 0 #00ffff); transform: scale(1); } 50% { filter: drop-shadow(0 0 15px #00ffff); transform: scale(1.1); } 100% { filter: drop-shadow(0 0 0 #00ffff); transform: scale(1); } }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes float-up { 0% { transform: translate(-50%, -50%) translateY(0); opacity: 1; } 100% { transform: translate(-50%, -50%) translateY(-80px); opacity: 0; } }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes fight-clash { 0% { transform: translateX(0) rotate(0); } 40% { transform: translateX(var(--fight-translate-x)) rotate(var(--fight-rotate-deg)); } 50% { transform: translateX(var(--fight-translate-x)) rotate(var(--fight-rotate-deg)) scale(1.2); } 60% { transform: translateX(var(--fight-translate-x)) rotate(var(--fight-rotate-deg)) scale(1); } 100% { transform: translateX(0) rotate(0); } }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="p-2 md:p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Login Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="hud-border rounded-lg p-8 w-11/12 max-w-md mx-auto text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 class="text-3xl font-bold glowing-text"&gt;Enter the Arena&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-slate-300 mt-2"&gt;Choose your username to compete.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="text" id="username-input" class="mt-4 block w-full bg-slate-900 border border-slate-600 rounded-md shadow-sm py-3 px-4 text-white focus:outline-none focus:ring-cyan-500 focus:border-cyan-500 text-lg text-center" placeholder="YourUsername"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p id="username-error" class="text-red-400 text-sm mt-2 h-4"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="login-btn" class="btn btn-primary text-black w-full font-bold py-3 px-8 rounded-lg text-xl mt-4"&gt;Join Battle&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="app-content" class="w-full max-w-7xl mx-auto hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;header class="text-center my-4 flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;&lt;/div&gt; &lt;!-- Spacer --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h1 class="text-3xl md:text-5xl font-black glowing-text tracking-wider"&gt;QUANT X BATTLE ARENA&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 class="text-2xl md:text-3xl font-bold text-cyan-400 mt-2"&gt;SPY Arena&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="user-display" class="hud-border rounded-lg px-4 py-2 text-right"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p class="text-slate-400 text-sm"&gt;Player&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p id="username-display" class="font-bold text-cyan-300"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Added 'relative' class for positioning context of floating text --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;main id="battle-hud" class="relative hud-border rounded-lg p-2 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="lg:col-span-3 hud-border rounded-lg p-4 flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h3 class="text-xl font-bold text-center text-cyan-300"&gt;Deploy Weapons&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="mt-2 text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label for="ticker" class="block text-sm font-medium text-slate-300"&gt;Ticker&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;input type="text" id="ticker" value="SPY" class="mt-1 block w-full bg-slate-900 border border-slate-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-cyan-500 focus:border-cyan-500 sm:text-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-xs text-slate-400 mt-1"&gt;Backtest Period: 2015 - 2025 (Real Data)&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="weapon-arsenal" class="grid grid-cols-3 gap-4 mt-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="text-center"&gt;&lt;h4 class="text-sm font-bold text-slate-300 mb-1"&gt;SMA Crossover&lt;/h4&gt;&lt;button class="weapon-icon bg-slate-800 p-2 rounded-lg w-full" data-weapon="sma" title="Sword of Momentum"&gt;&lt;svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M85 15L15 85M60 18L82 40M18 60L40 82M50 50L17 83" stroke="#00ffff" stroke-width="6" stroke-linecap="round"/&gt;&lt;path d="M15 15L85 85M40 18L18 40M82 60L60 82M50 50L83 17" stroke="#00ffff" stroke-width="6" stroke-linecap="round"/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="text-center"&gt;&lt;h4 class="text-sm font-bold text-slate-300 mb-1"&gt;RSI Oscillator&lt;/h4&gt;&lt;button class="weapon-icon bg-slate-800 p-2 rounded-lg w-full" data-weapon="rsi" title="Volatility Shield"&gt;&lt;svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M50 10C80 15 90 35 90 55S75 90 50 90S10 75 10 55S20 15 50 10Z" stroke="#00ffff" stroke-width="6"/&gt;&lt;path d="M50 35L35 50L50 65L65 50L50 35Z" fill="#00ffff"/&gt;&lt;path d="M35 30L50 15L65 30M35 70L50 85L65 70" stroke="#00ffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="text-center"&gt;&lt;h4 class="text-sm font-bold text-slate-300 mb-1"&gt;MACD&lt;/h4&gt;&lt;button class="weapon-icon bg-slate-800 p-2 rounded-lg w-full" data-weapon="macd" title="Arcane Staff"&gt;&lt;svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M50 10V90" stroke="#00ffff" stroke-width="6" stroke-linecap="round"/&gt;&lt;path d="M20 30C40 10 60 50 80 30" stroke="#00ffff" stroke-width="6" stroke-linecap="round"/&gt;&lt;path d="M20 70C40 50 60 90 80 70" stroke="#00ffff" stroke-width="6" stroke-linecap="round"/&gt;&lt;circle cx="50" cy="10" r="8" fill="#00ffff"/&gt;&lt;circle cx="50" cy="90" r="8" fill="#00ffff"/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="parameter-tuning" class="mt-4 space-y-4 flex-grow"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="strategy-summary-box" class="mt-4 hud-border rounded-lg p-3 min-h-[60px]"&gt;&lt;h4 class="text-md font-bold text-center text-cyan-300"&gt;Strategy Summary&lt;/h4&gt;&lt;p id="strategy-summary-text" class="text-center text-sm text-slate-300 mt-1"&gt;Select a weapon to begin.&lt;/p&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="mt-auto pt-4"&gt;&lt;button id="start-battle-btn" class="btn btn-primary text-black w-full font-bold py-3 px-8 rounded-lg text-lg"&gt;Weapon Fusion &amp; Battle&lt;/button&gt;&lt;button id="analyze-btn" class="btn btn-secondary w-full font-bold py-2 px-6 rounded-lg text-md hidden mt-2"&gt;Analyze with AI&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="hud-border rounded-lg p-4 flex flex-col justify-between"&gt;&lt;div class="avatar-container mb-2"&gt;&lt;svg id="player-avatar" class="avatar" viewBox="0 0 100 100"&gt;&lt;defs&gt;&lt;linearGradient id="playerGrad" x1="0%" y1="0%" x2="100%" y2="100%"&gt;&lt;stop offset="0%" stop-color="#00ffff"/&gt;&lt;stop offset="100%" stop-color="#0077ff"/&gt;&lt;/linearGradient&gt;&lt;/defs&gt;&lt;path fill="url(#playerGrad)" d="M50,10 C70,10 85,25 85,50 C85,75 70,90 50,90 C30,90 15,75 15,50 C15,25 30,10 50,10 M50,20 L40,35 L60,35 L50,20 M50,45 C45,45 40,50 40,55 C40,60 45,65 50,65 C55,65 60,60 60,55 C60,50 55,45 50,45 M35,75 L65,75 L65,70 L35,70 L35,75 Z"/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;h2 class="text-2xl font-bold text-cyan-300 text-center"&gt;Player Strategy&lt;/h2&gt;&lt;div class="mt-2"&gt;&lt;div class="hp-bar-container rounded-full p-1"&gt;&lt;div id="player-hp-bar" class="hp-bar h-4 rounded-full bg-gradient-to-r from-green-400 to-cyan-400" style="width: 100%;"&gt;&lt;/div&gt;&lt;/div&gt;&lt;p id="player-hp-value" class="text-center mt-1 text-lg font-semibold"&gt;$10,000.00&lt;/p&gt;&lt;/div&gt;&lt;div class="mt-2 space-y-1 text-xs md:text-sm"&gt;&lt;div class="flex justify-between"&gt;&lt;span&gt;CAGR:&lt;/span&gt;&lt;span id="player-cagr" class="stat-value"&gt;0.00%&lt;/span&gt;&lt;/div&gt;&lt;div class="flex justify-between"&gt;&lt;span&gt;Max Drawdown:&lt;/span&gt;&lt;span id="player-mdd" class="stat-value"&gt;0.00%&lt;/span&gt;&lt;/div&gt;&lt;div class="flex justify-between"&gt;&lt;span&gt;Sharpe Ratio:&lt;/span&gt;&lt;span id="player-sharpe" class="stat-value"&gt;0.00&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="hud-border rounded-lg p-4 flex flex-col justify-between"&gt;&lt;div class="avatar-container mb-2"&gt;&lt;svg id="boss-avatar" class="avatar" viewBox="0 0 100 100"&gt;&lt;defs&gt;&lt;linearGradient id="bossGrad" x1="0%" y1="0%" x2="100%" y2="100%"&gt;&lt;stop offset="0%" stop-color="#f87171"/&gt;&lt;stop offset="100%" stop-color="#facc15"/&gt;&lt;/linearGradient&gt;&lt;/defs&gt;&lt;path fill="url(#bossGrad)" d="M20,80 L80,80 L80,70 L55,70 L55,40 L80,40 L80,30 L20,30 L20,40 L45,40 L45,70 L20,70 L20,80 Z M50,10 L60,25 L40,25 L50,10 Z"/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;h2 class="text-2xl font-bold text-red-400 text-center"&gt;Buy &amp; Hold&lt;/h2&gt;&lt;div class="mt-2"&gt;&lt;div class="hp-bar-container rounded-full p-1"&gt;&lt;div id="boss-hp-bar" class="hp-bar h-4 rounded-full bg-gradient-to-r from-red-500 to-yellow-500" style="width: 100%;"&gt;&lt;/div&gt;&lt;/div&gt;&lt;p id="boss-hp-value" class="text-center mt-1 text-lg font-semibold"&gt;$10,000.00&lt;/p&gt;&lt;/div&gt;&lt;div class="mt-2 space-y-1 text-xs md:text-sm"&gt;&lt;div class="flex justify-between"&gt;&lt;span&gt;CAGR:&lt;/span&gt;&lt;span id="boss-cagr" class="stat-value"&gt;0.00%&lt;/span&gt;&lt;/div&gt;&lt;div class="flex justify-between"&gt;&lt;span&gt;Max Drawdown:&lt;/span&gt;&lt;span id="boss-mdd" class="stat-value"&gt;0.00%&lt;/span&gt;&lt;/div&gt;&lt;div class="flex justify-between"&gt;&lt;span&gt;Sharpe Ratio:&lt;/span&gt;&lt;span id="boss-sharpe" class="stat-value"&gt;0.00&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="md:col-span-2 space-y-4"&gt;&lt;div class="hud-border rounded-lg p-4 h-64 md:h-80"&gt;&lt;canvas id="equity-chart"&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;div class="hud-border rounded-lg p-2"&gt;&lt;div id="battle-log" class="battle-log overflow-y-auto flex flex-col-reverse"&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/main&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Leaderboard Section --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section id="leaderboard" class="mt-6 hud-border rounded-lg p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 class="text-3xl font-black glowing-text text-center"&gt;ARENA LEADERBOARDS&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="leaderboard-content" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Leaderboard columns will be injected here --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- AI Analysis Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="ai-analysis-modal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop"&gt;&lt;div class="hud-border rounded-lg p-6 w-11/12 max-w-2xl mx-auto mt-20"&gt;&lt;div class="flex justify-between items-center mb-4"&gt;&lt;h2 class="text-2xl font-bold glowing-text"&gt;AI Battle Analysis&lt;/h2&gt;&lt;button id="close-modal-btn" class="text-2xl font-bold text-slate-400 hover:text-white"&gt;&amp;times;&lt;/button&gt;&lt;/div&gt;&lt;div id="ai-analysis-content" class="text-slate-300 max-h-[60vh] overflow-y-auto"&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Firebase Imports ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Initialize Firebase ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let db, auth;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Get the appId from the environment, with a fallback for local development</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Use the firebase config provided by the environment</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const firebaseConfig = typeof __firebase_config !== 'undefined'</p>
+<p class="p1"><span class="Apple-converted-space">                </span>? JSON.parse(__firebase_config)</p>
+<p class="p1"><span class="Apple-converted-space">                </span>: {}; // Fallback to empty object to trigger catch block if var is missing</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const app = initializeApp(firebaseConfig);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>db = getFirestore(app);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>auth = getAuth(app); // Initialize Firebase Auth</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.log("Firebase Initialized Successfully");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Firebase initialization failed. Leaderboards will not work.", e);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Display an error message if Firebase fails to initialize</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('login-modal').innerHTML = `&lt;div class="hud-border rounded-lg p-8 w-11/12 max-w-md mx-auto text-center"&gt;&lt;h2 class="text-3xl font-bold text-red-500"&gt;Connection Error&lt;/h2&gt;&lt;p class="text-slate-300 mt-2"&gt;Could not connect to the leaderboard database. Please check your Firebase configuration and internet connection.&lt;/p&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- DOM Element Cache ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const dom = {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>playerHpBar: document.getElementById('player-hp-bar'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>bossHpBar: document.getElementById('boss-hp-bar'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>playerHpValue: document.getElementById('player-hp-value'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>bossHpValue: document.getElementById('boss-hp-value'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>battleLog: document.getElementById('battle-log'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>startBtn: document.getElementById('start-battle-btn'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>chartCanvas: document.getElementById('equity-chart'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>playerAvatar: document.getElementById('player-avatar'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>bossAvatar: document.getElementById('boss-avatar'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>gameContainer: document.getElementById('battle-hud'), // Fixed: was 'game-container' which doesn't exist</p>
+<p class="p1"><span class="Apple-converted-space">            </span>analyzeBtn: document.getElementById('analyze-btn'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>aiModal: document.getElementById('ai-analysis-modal'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>aiContent: document.getElementById('ai-analysis-content'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>closeModalBtn: document.getElementById('close-modal-btn'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>tickerInput: document.getElementById('ticker'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>weaponArsenal: document.getElementById('weapon-arsenal'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>paramTuningDiv: document.getElementById('parameter-tuning'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>summaryText: document.getElementById('strategy-summary-text'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>loginModal: document.getElementById('login-modal'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>appContent: document.getElementById('app-content'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>usernameInput: document.getElementById('username-input'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>usernameError: document.getElementById('username-error'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>loginBtn: document.getElementById('login-btn'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>usernameDisplay: document.getElementById('username-display'),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>leaderboardContent: document.getElementById('leaderboard-content')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Game State &amp; Constants ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let gameState = { selectedWeapons: new Map(), username: null }, historicalData = [], equityChart;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const BATTLE_SPEED_MS = 10;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Data Loading ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const SPY_HISTORY_CSV = `Date,Price</p>
+<p class="p1">08/18/2025,643.3</p>
+<p class="p1">08/15/2025,643.44</p>
+<p class="p1">08/14/2025,644.95</p>
+<p class="p1">08/13/2025,644.89</p>
+<p class="p1">8/12/25,642.69</p>
+<p class="p1">8/11/25,635.92</p>
+<p class="p1">8/8/25,637.18</p>
+<p class="p1">8/7/25,632.25</p>
+<p class="p1">8/6/25,632.78</p>
+<p class="p1">8/5/25,627.97</p>
+<p class="p1">8/4/25,631.17</p>
+<p class="p1">8/1/25,621.72</p>
+<p class="p1">07/31/2025,632.08</p>
+<p class="p1">07/30/2025,634.46</p>
+<p class="p1">07/29/2025,635.26</p>
+<p class="p1">07/28/2025,636.94</p>
+<p class="p1">07/25/2025,637.1</p>
+<p class="p1">07/24/2025,634.42</p>
+<p class="p1">07/23/2025,634.21</p>
+<p class="p1">07/22/2025,628.86</p>
+<p class="p1">07/21/2025,628.77</p>
+<p class="p1">07/18/2025,627.58</p>
+<p class="p1">07/17/2025,628.04</p>
+<p class="p1">07/16/2025,624.22</p>
+<p class="p1">07/15/2025,622.14</p>
+<p class="p1">07/14/2025,624.81</p>
+<p class="p1">7/11/25,623.62</p>
+<p class="p1">7/10/25,625.82</p>
+<p class="p1">7/9/25,624.06</p>
+<p class="p1">7/8/25,620.34</p>
+<p class="p1">7/7/25,620.68</p>
+<p class="p1">7/3/25,625.34</p>
+<p class="p1">7/2/25,620.45</p>
+<p class="p1">7/1/25,617.65</p>
+<p class="p1">06/30/2025,617.85</p>
+<p class="p1">06/27/2025,614.91</p>
+<p class="p1">06/26/2025,611.87</p>
+<p class="p1">06/25/2025,607.12</p>
+<p class="p1">06/24/2025,606.78</p>
+<p class="p1">06/23/2025,600.15</p>
+<p class="p1">06/20/2025,594.28</p>
+<p class="p1">06/18/2025,597.44</p>
+<p class="p1">06/17/2025,597.53</p>
+<p class="p1">06/16/2025,602.68</p>
+<p class="p1">06/13/2025,597</p>
+<p class="p1">6/12/25,603.75</p>
+<p class="p1">6/11/25,601.36</p>
+<p class="p1">6/10/25,603.08</p>
+<p class="p1">6/9/25,599.68</p>
+<p class="p1">6/6/25,599.14</p>
+<p class="p1">6/5/25,593.05</p>
+<p class="p1">6/4/25,595.93</p>
+<p class="p1">6/3/25,596.09</p>
+<p class="p1">6/2/25,592.71</p>
+<p class="p1">05/30/2025,589.39</p>
+<p class="p1">05/29/2025,590.05</p>
+<p class="p1">05/28/2025,587.73</p>
+<p class="p1">05/27/2025,591.15</p>
+<p class="p1">05/23/2025,579.11</p>
+<p class="p1">05/22/2025,583.09</p>
+<p class="p1">05/21/2025,582.86</p>
+<p class="p1">05/20/2025,592.85</p>
+<p class="p1">05/19/2025,594.85</p>
+<p class="p1">05/16/2025,594.2</p>
+<p class="p1">05/15/2025,590.46</p>
+<p class="p1">05/14/2025,587.59</p>
+<p class="p1">05/13/2025,586.84</p>
+<p class="p1">5/12/25,582.99</p>
+<p class="p1">5/9/25,564.34</p>
+<p class="p1">5/8/25,565.06</p>
+<p class="p1">5/7/25,561.15</p>
+<p class="p1">5/6/25,558.8</p>
+<p class="p1">5/5/25,563.51</p>
+<p class="p1">5/2/25,566.76</p>
+<p class="p1">5/1/25,558.47</p>
+<p class="p1">04/30/2025,554.54</p>
+<p class="p1">04/29/2025,554.32</p>
+<p class="p1">04/28/2025,550.85</p>
+<p class="p1">04/25/2025,550.64</p>
+<p class="p1">04/24/2025,546.69</p>
+<p class="p1">04/23/2025,535.42</p>
+<p class="p1">04/22/2025,527.25</p>
+<p class="p1">04/21/2025,513.88</p>
+<p class="p1">04/17/2025,526.41</p>
+<p class="p1">04/16/2025,525.66</p>
+<p class="p1">04/15/2025,537.61</p>
+<p class="p1">04/14/2025,539.12</p>
+<p class="p1">4/11/25,533.94</p>
+<p class="p1">4/10/25,524.58</p>
+<p class="p1">4/9/25,548.62</p>
+<p class="p1">4/8/25,496.48</p>
+<p class="p1">4/7/25,504.38</p>
+<p class="p1">4/4/25,505.28</p>
+<p class="p1">4/3/25,536.7</p>
+<p class="p1">4/2/25,564.52</p>
+<p class="p1">4/1/25,560.97</p>
+<p class="p1">03/31/2025,559.39</p>
+<p class="p1">03/28/2025,555.66</p>
+<p class="p1">03/27/2025,567.08</p>
+<p class="p1">03/26/2025,568.59</p>
+<p class="p1">03/25/2025,575.46</p>
+<p class="p1">03/24/2025,574.08</p>
+<p class="p1">03/21/2025,563.98</p>
+<p class="p1">03/20/2025,565.49</p>
+<p class="p1">03/19/2025,567.13</p>
+<p class="p1">03/18/2025,561.02</p>
+<p class="p1">03/17/2025,567.15</p>
+<p class="p1">03/14/2025,562.81</p>
+<p class="p1">03/13/2025,551.42</p>
+<p class="p1">3/12/25,558.87</p>
+<p class="p1">3/11/25,555.92</p>
+<p class="p1">3/10/25,560.58</p>
+<p class="p1">3/7/25,575.92</p>
+<p class="p1">3/6/25,572.71</p>
+<p class="p1">3/5/25,583.06</p>
+<p class="p1">3/4/25,576.86</p>
+<p class="p1">3/3/25,583.77</p>
+<p class="p1">02/28/2025,594.18</p>
+<p class="p1">02/27/2025,585.05</p>
+<p class="p1">02/26/2025,594.54</p>
+<p class="p1">02/25/2025,594.24</p>
+<p class="p1">02/24/2025,597.21</p>
+<p class="p1">02/21/2025,599.94</p>
+<p class="p1">02/20/2025,610.38</p>
+<p class="p1">02/19/2025,612.93</p>
+<p class="p1">02/18/2025,611.49</p>
+<p class="p1">02/14/2025,609.7</p>
+<p class="p1">02/13/2025,609.73</p>
+<p class="p1">2/12/25,603.36</p>
+<p class="p1">2/11/25,605.31</p>
+<p class="p1">2/10/25,604.85</p>
+<p class="p1">2/7/25,600.77</p>
+<p class="p1">2/6/25,606.32</p>
+<p class="p1">2/5/25,604.22</p>
+<p class="p1">2/4/25,601.78</p>
+<p class="p1">2/3/25,597.77</p>
+<p class="p1">01/31/2025,601.82</p>
+<p class="p1">01/30/2025,605.04</p>
+<p class="p1">01/29/2025,601.81</p>
+<p class="p1">01/28/2025,604.52</p>
+<p class="p1">01/27/2025,599.37</p>
+<p class="p1">01/24/2025,607.97</p>
+<p class="p1">01/23/2025,609.75</p>
+<p class="p1">01/22/2025,606.44</p>
+<p class="p1">01/21/2025,603.05</p>
+<p class="p1">01/17/2025,597.58</p>
+<p class="p1">01/16/2025,591.64</p>
+<p class="p1">01/15/2025,592.78</p>
+<p class="p1">01/14/2025,582.19</p>
+<p class="p1">01/13/2025,581.39</p>
+<p class="p1">1/10/25,580.49</p>
+<p class="p1">1/8/25,589.49</p>
+<p class="p1">1/7/25,588.63</p>
+<p class="p1">1/6/25,595.36</p>
+<p class="p1">1/3/25,591.95</p>
+<p class="p1">1/2/25,584.64</p>
+<p class="p1">12/31/2024,586.08</p>
+<p class="p1">12/30/2024,588.22</p>
+<p class="p1">12/27/2024,595.01</p>
+<p class="p1">12/26/2024,601.34</p>
+<p class="p1">12/24/2024,601.3</p>
+<p class="p1">12/23/2024,594.69</p>
+<p class="p1">12/20/2024,591.15</p>
+<p class="p1">12/19/2024,586.1</p>
+<p class="p1">12/18/2024,586.28</p>
+<p class="p1">12/17/2024,604.29</p>
+<p class="p1">12/16/2024,606.79</p>
+<p class="p1">12/13/2024,604.21</p>
+<p class="p1">12/12/24,604.33</p>
+<p class="p1">12/11/24,607.46</p>
+<p class="p1">12/10/24,602.8</p>
+<p class="p1">12/9/24,604.68</p>
+<p class="p1">12/6/24,607.81</p>
+<p class="p1">12/5/24,606.66</p>
+<p class="p1">12/4/24,607.66</p>
+<p class="p1">12/3/24,603.91</p>
+<p class="p1">12/2/24,603.63</p>
+<p class="p1">11/29/2024,602.55</p>
+<p class="p1">11/27/2024,598.83</p>
+<p class="p1">11/26/2024,600.65</p>
+<p class="p1">11/25/2024,597.53</p>
+<p class="p1">11/22/2024,595.51</p>
+<p class="p1">11/21/2024,593.67</p>
+<p class="p1">11/20/2024,590.5</p>
+<p class="p1">11/19/2024,590.3</p>
+<p class="p1">11/18/2024,588.15</p>
+<p class="p1">11/15/2024,585.75</p>
+<p class="p1">11/14/2024,593.35</p>
+<p class="p1">11/13/2024,597.19</p>
+<p class="p1">11/12/24,596.9</p>
+<p class="p1">11/11/24,598.76</p>
+<p class="p1">11/8/24,598.19</p>
+<p class="p1">11/7/24,595.61</p>
+<p class="p1">11/6/24,591.04</p>
+<p class="p1">11/5/24,576.7</p>
+<p class="p1">11/4/24,569.81</p>
+<p class="p1">11/1/24,571.04</p>
+<p class="p1">10/31/2024,568.64</p>
+<p class="p1">10/30/2024,580.01</p>
+<p class="p1">10/29/2024,581.77</p>
+<p class="p1">10/28/2024,580.83</p>
+<p class="p1">10/25/2024,579.04</p>
+<p class="p1">10/24/2024,579.24</p>
+<p class="p1">10/23/2024,577.99</p>
+<p class="p1">10/22/2024,583.32</p>
+<p class="p1">10/21/2024,583.63</p>
+<p class="p1">10/18/2024,584.59</p>
+<p class="p1">10/17/2024,582.35</p>
+<p class="p1">10/16/2024,582.3</p>
+<p class="p1">10/15/2024,579.78</p>
+<p class="p1">10/14/2024,584.32</p>
+<p class="p1">10/11/24,579.58</p>
+<p class="p1">10/10/24,576.13</p>
+<p class="p1">10/9/24,577.14</p>
+<p class="p1">10/8/24,573.17</p>
+<p class="p1">10/7/24,567.8</p>
+<p class="p1">10/4/24,572.98</p>
+<p class="p1">10/3/24,567.82</p>
+<p class="p1">10/2/24,568.86</p>
+<p class="p1">10/1/24,568.62</p>
+<p class="p1">09/30/2024,573.76</p>
+<p class="p1">09/27/2024,571.47</p>
+<p class="p1">09/26/2024,572.3</p>
+<p class="p1">09/25/2024,570.04</p>
+<p class="p1">09/24/2024,571.3</p>
+<p class="p1">09/23/2024,569.67</p>
+<p class="p1">09/20/2024,568.25</p>
+<p class="p1">09/19/2024,570.98</p>
+<p class="p1">09/18/2024,561.4</p>
+<p class="p1">09/17/2024,563.07</p>
+<p class="p1">09/16/2024,562.84</p>
+<p class="p1">09/13/2024,562.01</p>
+<p class="p1">9/12/24,559.09</p>
+<p class="p1">9/11/24,554.42</p>
+<p class="p1">9/10/24,548.79</p>
+<p class="p1">9/9/24,546.41</p>
+<p class="p1">9/6/24,540.36</p>
+<p class="p1">9/5/24,549.61</p>
+<p class="p1">9/4/24,550.95</p>
+<p class="p1">9/3/24,552.08</p>
+<p class="p1">08/30/2024,563.68</p>
+<p class="p1">08/29/2024,558.35</p>
+<p class="p1">08/28/2024,558.3</p>
+<p class="p1">08/27/2024,561.56</p>
+<p class="p1">08/26/2024,560.79</p>
+<p class="p1">08/23/2024,562.13</p>
+<p class="p1">08/22/2024,556.22</p>
+<p class="p1">08/21/2024,560.62</p>
+<p class="p1">08/20/2024,558.7</p>
+<p class="p1">08/19/2024,559.61</p>
+<p class="p1">08/16/2024,554.31</p>
+<p class="p1">08/15/2024,553.07</p>
+<p class="p1">08/14/2024,543.75</p>
+<p class="p1">08/13/2024,542.04</p>
+<p class="p1">8/12/24,533.27</p>
+<p class="p1">8/9/24,532.99</p>
+<p class="p1">8/8/24,530.65</p>
+<p class="p1">8/7/24,518.66</p>
+<p class="p1">8/6/24,522.15</p>
+<p class="p1">8/5/24,517.38</p>
+<p class="p1">8/2/24,532.9</p>
+<p class="p1">8/1/24,543.01</p>
+<p class="p1">07/31/2024,550.81</p>
+<p class="p1">07/30/2024,542</p>
+<p class="p1">07/29/2024,544.76</p>
+<p class="p1">07/26/2024,544.44</p>
+<p class="p1">07/25/2024,538.41</p>
+<p class="p1">07/24/2024,541.23</p>
+<p class="p1">07/23/2024,553.78</p>
+<p class="p1">07/22/2024,554.65</p>
+<p class="p1">07/19/2024,548.99</p>
+<p class="p1">07/18/2024,552.66</p>
+<p class="p1">07/17/2024,556.94</p>
+<p class="p1">07/16/2024,564.86</p>
+<p class="p1">07/15/2024,561.53</p>
+<p class="p1">7/12/24,559.99</p>
+<p class="p1">7/11/24,556.48</p>
+<p class="p1">7/10/24,561.32</p>
+<p class="p1">7/9/24,555.82</p>
+<p class="p1">7/8/24,555.28</p>
+<p class="p1">7/5/24,554.64</p>
+<p class="p1">7/3/24,551.46</p>
+<p class="p1">7/2/24,549.01</p>
+<p class="p1">7/1/24,545.34</p>
+<p class="p1">06/28/2024,544.22</p>
+<p class="p1">06/27/2024,546.37</p>
+<p class="p1">06/26/2024,545.51</p>
+<p class="p1">06/25/2024,544.83</p>
+<p class="p1">06/24/2024,542.74</p>
+<p class="p1">06/21/2024,544.51</p>
+<p class="p1">06/20/2024,547</p>
+<p class="p1">06/18/2024,548.49</p>
+<p class="p1">06/17/2024,547.1</p>
+<p class="p1">06/14/2024,542.78</p>
+<p class="p1">06/13/2024,542.45</p>
+<p class="p1">6/12/24,541.36</p>
+<p class="p1">6/11/24,536.95</p>
+<p class="p1">6/10/24,535.66</p>
+<p class="p1">6/7/24,534.01</p>
+<p class="p1">6/6/24,534.66</p>
+<p class="p1">6/5/24,534.67</p>
+<p class="p1">6/4/24,528.39</p>
+<p class="p1">6/3/24,527.8</p>
+<p class="p1">05/31/2024,527.37</p>
+<p class="p1">05/30/2024,522.61</p>
+<p class="p1">05/29/2024,526.1</p>
+<p class="p1">05/28/2024,529.81</p>
+<p class="p1">05/24/2024,529.44</p>
+<p class="p1">05/23/2024,525.96</p>
+<p class="p1">05/22/2024,529.83</p>
+<p class="p1">05/21/2024,531.36</p>
+<p class="p1">05/20/2024,530.06</p>
+<p class="p1">05/17/2024,529.45</p>
+<p class="p1">05/16/2024,528.69</p>
+<p class="p1">05/15/2024,529.78</p>
+<p class="p1">05/14/2024,523.3</p>
+<p class="p1">05/13/2024,520.91</p>
+<p class="p1">5/10/24,520.84</p>
+<p class="p1">5/9/24,520.17</p>
+<p class="p1">5/8/24,517.19</p>
+<p class="p1">5/7/24,517.14</p>
+<p class="p1">5/6/24,516.57</p>
+<p class="p1">5/3/24,511.29</p>
+<p class="p1">5/2/24,505.03</p>
+<p class="p1">5/1/24,500.35</p>
+<p class="p1">04/30/2024,501.98</p>
+<p class="p1">04/29/2024,510.06</p>
+<p class="p1">04/26/2024,508.26</p>
+<p class="p1">04/25/2024,503.49</p>
+<p class="p1">04/24/2024,505.41</p>
+<p class="p1">04/23/2024,505.65</p>
+<p class="p1">04/22/2024,499.72</p>
+<p class="p1">04/19/2024,495.16</p>
+<p class="p1">04/18/2024,499.52</p>
+<p class="p1">04/17/2024,500.55</p>
+<p class="p1">04/16/2024,503.53</p>
+<p class="p1">04/15/2024,504.45</p>
+<p class="p1">4/12/24,510.85</p>
+<p class="p1">4/11/24,518</p>
+<p class="p1">4/10/24,514.12</p>
+<p class="p1">4/9/24,519.32</p>
+<p class="p1">4/8/24,518.72</p>
+<p class="p1">4/5/24,518.43</p>
+<p class="p1">4/4/24,513.07</p>
+<p class="p1">4/3/24,519.41</p>
+<p class="p1">4/2/24,518.84</p>
+<p class="p1">4/1/24,522.16</p>
+<p class="p1">03/28/2024,523.07</p>
+<p class="p1">03/27/2024,523.17</p>
+<p class="p1">03/26/2024,518.81</p>
+<p class="p1">03/25/2024,519.77</p>
+<p class="p1">03/22/2024,521.21</p>
+<p class="p1">03/21/2024,522.2</p>
+<p class="p1">03/20/2024,520.48</p>
+<p class="p1">03/19/2024,515.71</p>
+<p class="p1">03/18/2024,512.86</p>
+<p class="p1">03/15/2024,509.83</p>
+<p class="p1">03/14/2024,514.95</p>
+<p class="p1">03/13/2024,515.97</p>
+<p class="p1">3/12/24,516.78</p>
+<p class="p1">3/11/24,511.28</p>
+<p class="p1">3/8/24,511.72</p>
+<p class="p1">3/7/24,514.81</p>
+<p class="p1">3/6/24,509.75</p>
+<p class="p1">3/5/24,507.18</p>
+<p class="p1">3/4/24,512.3</p>
+<p class="p1">3/1/24,512.85</p>
+<p class="p1">02/29/2024,508.08</p>
+<p class="p1">02/28/2024,506.26</p>
+<p class="p1">02/27/2024,506.93</p>
+<p class="p1">02/26/2024,505.99</p>
+<p class="p1">02/23/2024,507.85</p>
+<p class="p1">02/22/2024,507.5</p>
+<p class="p1">02/21/2024,497.21</p>
+<p class="p1">02/20/2024,496.76</p>
+<p class="p1">02/16/2024,499.51</p>
+<p class="p1">02/15/2024,502.01</p>
+<p class="p1">02/14/2024,498.57</p>
+<p class="p1">02/13/2024,494.08</p>
+<p class="p1">2/12/24,500.98</p>
+<p class="p1">2/9/24,501.2</p>
+<p class="p1">2/8/24,498.32</p>
+<p class="p1">2/7/24,498.1</p>
+<p class="p1">2/6/24,493.98</p>
+<p class="p1">2/5/24,492.55</p>
+<p class="p1">2/2/24,494.35</p>
+<p class="p1">2/1/24,489.2</p>
+<p class="p1">01/31/2024,482.88</p>
+<p class="p1">01/30/2024,490.89</p>
+<p class="p1">01/29/2024,491.27</p>
+<p class="p1">01/26/2024,487.41</p>
+<p class="p1">01/25/2024,488.03</p>
+<p class="p1">01/24/2024,485.39</p>
+<p class="p1">01/23/2024,484.86</p>
+<p class="p1">01/22/2024,483.45</p>
+<p class="p1">01/19/2024,482.43</p>
+<p class="p1">01/18/2024,476.49</p>
+<p class="p1">01/17/2024,472.29</p>
+<p class="p1">01/16/2024,474.93</p>
+<p class="p1">1/12/24,476.68</p>
+<p class="p1">1/11/24,476.35</p>
+<p class="p1">1/10/24,476.56</p>
+<p class="p1">1/9/24,473.88</p>
+<p class="p1">1/8/24,474.6</p>
+<p class="p1">1/5/24,467.92</p>
+<p class="p1">1/4/24,467.28</p>
+<p class="p1">1/3/24,468.79</p>
+<p class="p1">1/2/24,472.65</p>
+<p class="p1">12/29/2023,475.31</p>
+<p class="p1">12/28/2023,476.69</p>
+<p class="p1">12/27/2023,476.51</p>
+<p class="p1">12/26/2023,475.65</p>
+<p class="p1">12/22/2023,473.65</p>
+<p class="p1">12/21/2023,472.7</p>
+<p class="p1">12/20/2023,468.26</p>
+<p class="p1">12/19/2023,474.84</p>
+<p class="p1">12/18/2023,471.97</p>
+<p class="p1">12/15/2023,469.33</p>
+<p class="p1">12/14/2023,472.01</p>
+<p class="p1">12/13/2023,470.5</p>
+<p class="p1">12/12/23,464.1</p>
+<p class="p1">12/11/23,461.99</p>
+<p class="p1">12/8/23,460.2</p>
+<p class="p1">12/7/23,458.23</p>
+<p class="p1">12/6/23,454.76</p>
+<p class="p1">12/5/23,456.6</p>
+<p class="p1">12/4/23,456.69</p>
+<p class="p1">12/1/23,459.1</p>
+<p class="p1">11/30/2023,456.4</p>
+<p class="p1">11/29/2023,454.61</p>
+<p class="p1">11/28/2023,454.93</p>
+<p class="p1">11/27/2023,454.48</p>
+<p class="p1">11/24/2023,455.3</p>
+<p class="p1">11/22/2023,455.02</p>
+<p class="p1">11/21/2023,453.27</p>
+<p class="p1">11/20/2023,454.26</p>
+<p class="p1">11/17/2023,450.79</p>
+<p class="p1">11/16/2023,450.23</p>
+<p class="p1">11/15/2023,449.68</p>
+<p class="p1">11/14/2023,448.73</p>
+<p class="p1">11/13/2023,440.19</p>
+<p class="p1">11/10/23,440.61</p>
+<p class="p1">11/9/23,433.84</p>
+<p class="p1">11/8/23,437.25</p>
+<p class="p1">11/7/23,436.93</p>
+<p class="p1">11/6/23,435.69</p>
+<p class="p1">11/3/23,434.69</p>
+<p class="p1">11/2/23,430.76</p>
+<p class="p1">11/1/23,422.66</p>
+<p class="p1">10/31/2023,418.2</p>
+<p class="p1">10/30/2023,415.59</p>
+<p class="p1">10/27/2023,410.68</p>
+<p class="p1">10/26/2023,412.55</p>
+<p class="p1">10/25/2023,417.55</p>
+<p class="p1">10/24/2023,423.63</p>
+<p class="p1">10/23/2023,420.46</p>
+<p class="p1">10/20/2023,421.19</p>
+<p class="p1">10/19/2023,426.43</p>
+<p class="p1">10/18/2023,430.21</p>
+<p class="p1">10/17/2023,436.02</p>
+<p class="p1">10/16/2023,436.04</p>
+<p class="p1">10/13/2023,431.5</p>
+<p class="p1">10/12/23,433.66</p>
+<p class="p1">10/11/23,436.32</p>
+<p class="p1">10/10/23,434.54</p>
+<p class="p1">10/9/23,432.29</p>
+<p class="p1">10/6/23,429.54</p>
+<p class="p1">10/5/23,424.5</p>
+<p class="p1">10/4/23,424.66</p>
+<p class="p1">10/3/23,421.59</p>
+<p class="p1">10/2/23,427.31</p>
+<p class="p1">09/29/2023,427.48</p>
+<p class="p1">09/28/2023,428.52</p>
+<p class="p1">09/27/2023,426.05</p>
+<p class="p1">09/26/2023,425.88</p>
+<p class="p1">09/25/2023,432.23</p>
+<p class="p1">09/22/2023,430.42</p>
+<p class="p1">09/21/2023,431.39</p>
+<p class="p1">09/20/2023,438.64</p>
+<p class="p1">09/19/2023,442.71</p>
+<p class="p1">09/18/2023,443.63</p>
+<p class="p1">09/15/2023,443.37</p>
+<p class="p1">09/14/2023,450.36</p>
+<p class="p1">09/13/2023,446.51</p>
+<p class="p1">9/12/23,445.99</p>
+<p class="p1">9/11/23,448.45</p>
+<p class="p1">9/8/23,445.52</p>
+<p class="p1">9/7/23,444.85</p>
+<p class="p1">9/6/23,446.22</p>
+<p class="p1">9/5/23,449.24</p>
+<p class="p1">9/1/23,451.19</p>
+<p class="p1">08/31/2023,450.35</p>
+<p class="p1">08/30/2023,451.01</p>
+<p class="p1">08/29/2023,449.16</p>
+<p class="p1">08/28/2023,442.76</p>
+<p class="p1">08/25/2023,439.97</p>
+<p class="p1">08/24/2023,436.89</p>
+<p class="p1">08/23/2023,443.03</p>
+<p class="p1">08/22/2023,438.15</p>
+<p class="p1">08/21/2023,439.34</p>
+<p class="p1">08/18/2023,436.5</p>
+<p class="p1">08/17/2023,436.29</p>
+<p class="p1">08/16/2023,439.64</p>
+<p class="p1">08/15/2023,442.89</p>
+<p class="p1">08/14/2023,448.11</p>
+<p class="p1">8/11/23,445.65</p>
+<p class="p1">8/10/23,445.91</p>
+<p class="p1">8/9/23,445.75</p>
+<p class="p1">8/8/23,448.75</p>
+<p class="p1">8/7/23,450.71</p>
+<p class="p1">8/4/23,446.81</p>
+<p class="p1">8/3/23,448.84</p>
+<p class="p1">8/2/23,450.13</p>
+<p class="p1">8/1/23,456.48</p>
+<p class="p1">07/31/2023,457.79</p>
+<p class="p1">07/28/2023,456.92</p>
+<p class="p1">07/27/2023,452.49</p>
+<p class="p1">07/26/2023,455.51</p>
+<p class="p1">07/25/2023,455.44</p>
+<p class="p1">07/24/2023,454.2</p>
+<p class="p1">07/21/2023,452.18</p>
+<p class="p1">07/20/2023,452.18</p>
+<p class="p1">07/19/2023,455.2</p>
+<p class="p1">07/18/2023,454.19</p>
+<p class="p1">07/17/2023,450.84</p>
+<p class="p1">07/14/2023,449.28</p>
+<p class="p1">07/13/2023,449.56</p>
+<p class="p1">7/12/23,446.02</p>
+<p class="p1">7/11/23,442.46</p>
+<p class="p1">7/10/23,439.66</p>
+<p class="p1">7/7/23,438.55</p>
+<p class="p1">7/6/23,439.66</p>
+<p class="p1">7/5/23,443.13</p>
+<p class="p1">7/3/23,443.79</p>
+<p class="p1">06/30/2023,443.28</p>
+<p class="p1">06/29/2023,438.11</p>
+<p class="p1">06/28/2023,436.39</p>
+<p class="p1">06/27/2023,436.17</p>
+<p class="p1">06/26/2023,431.44</p>
+<p class="p1">06/23/2023,433.21</p>
+<p class="p1">06/22/2023,436.51</p>
+<p class="p1">06/21/2023,434.94</p>
+<p class="p1">06/20/2023,437.18</p>
+<p class="p1">06/16/2023,439.46</p>
+<p class="p1">06/15/2023,442.6</p>
+<p class="p1">06/14/2023,437.18</p>
+<p class="p1">06/13/2023,436.66</p>
+<p class="p1">6/12/23,433.8</p>
+<p class="p1">6/9/23,429.9</p>
+<p class="p1">6/8/23,429.13</p>
+<p class="p1">6/7/23,426.55</p>
+<p class="p1">6/6/23,428.03</p>
+<p class="p1">6/5/23,427.1</p>
+<p class="p1">6/2/23,427.92</p>
+<p class="p1">6/1/23,421.82</p>
+<p class="p1">05/31/2023,417.85</p>
+<p class="p1">05/30/2023,420.18</p>
+<p class="p1">05/26/2023,420.02</p>
+<p class="p1">05/25/2023,414.65</p>
+<p class="p1">05/24/2023,411.09</p>
+<p class="p1">05/23/2023,414.09</p>
+<p class="p1">05/22/2023,418.79</p>
+<p class="p1">05/19/2023,418.62</p>
+<p class="p1">05/18/2023,419.23</p>
+<p class="p1">05/17/2023,415.23</p>
+<p class="p1">05/16/2023,410.25</p>
+<p class="p1">05/15/2023,413.01</p>
+<p class="p1">5/12/23,411.59</p>
+<p class="p1">5/11/23,412.13</p>
+<p class="p1">5/10/23,412.85</p>
+<p class="p1">5/9/23,410.93</p>
+<p class="p1">5/8/23,412.74</p>
+<p class="p1">5/5/23,412.63</p>
+<p class="p1">5/4/23,405.13</p>
+<p class="p1">5/3/23,408.02</p>
+<p class="p1">5/2/23,410.84</p>
+<p class="p1">5/1/23,415.51</p>
+<p class="p1">04/28/2023,415.93</p>
+<p class="p1">04/27/2023,412.41</p>
+<p class="p1">04/26/2023,404.36</p>
+<p class="p1">04/25/2023,406.08</p>
+<p class="p1">04/24/2023,412.63</p>
+<p class="p1">04/21/2023,412.2</p>
+<p class="p1">04/20/2023,411.88</p>
+<p class="p1">04/19/2023,414.14</p>
+<p class="p1">04/18/2023,414.21</p>
+<p class="p1">04/17/2023,413.94</p>
+<p class="p1">04/14/2023,412.46</p>
+<p class="p1">04/13/2023,413.47</p>
+<p class="p1">4/12/23,408.05</p>
+<p class="p1">4/11/23,409.72</p>
+<p class="p1">4/10/23,409.61</p>
+<p class="p1">4/6/23,409.19</p>
+<p class="p1">4/5/23,407.6</p>
+<p class="p1">4/4/23,408.67</p>
+<p class="p1">4/3/23,410.95</p>
+<p class="p1">03/31/2023,409.39</p>
+<p class="p1">03/30/2023,403.7</p>
+<p class="p1">03/29/2023,401.35</p>
+<p class="p1">03/28/2023,395.6</p>
+<p class="p1">03/27/2023,396.49</p>
+<p class="p1">03/24/2023,395.75</p>
+<p class="p1">03/23/2023,393.17</p>
+<p class="p1">03/22/2023,392.11</p>
+<p class="p1">03/21/2023,398.91</p>
+<p class="p1">03/20/2023,393.74</p>
+<p class="p1">03/17/2023,389.99</p>
+<p class="p1">03/16/2023,396.11</p>
+<p class="p1">03/15/2023,389.28</p>
+<p class="p1">03/14/2023,391.73</p>
+<p class="p1">03/13/2023,385.36</p>
+<p class="p1">3/10/23,385.91</p>
+<p class="p1">3/9/23,391.56</p>
+<p class="p1">3/8/23,398.92</p>
+<p class="p1">3/7/23,398.27</p>
+<p class="p1">3/6/23,404.47</p>
+<p class="p1">3/3/23,404.19</p>
+<p class="p1">3/2/23,397.81</p>
+<p class="p1">3/1/23,394.74</p>
+<p class="p1">02/28/2023,396.26</p>
+<p class="p1">02/27/2023,397.73</p>
+<p class="p1">02/24/2023,396.38</p>
+<p class="p1">02/23/2023,400.66</p>
+<p class="p1">02/22/2023,398.54</p>
+<p class="p1">02/21/2023,399.09</p>
+<p class="p1">02/17/2023,407.26</p>
+<p class="p1">02/16/2023,408.28</p>
+<p class="p1">02/15/2023,413.98</p>
+<p class="p1">02/14/2023,412.64</p>
+<p class="p1">02/13/2023,412.83</p>
+<p class="p1">2/10/23,408.04</p>
+<p class="p1">2/9/23,407.09</p>
+<p class="p1">2/8/23,410.65</p>
+<p class="p1">2/7/23,415.19</p>
+<p class="p1">2/6/23,409.83</p>
+<p class="p1">2/3/23,412.35</p>
+<p class="p1">2/2/23,416.78</p>
+<p class="p1">2/1/23,410.8</p>
+<p class="p1">01/31/2023,406.48</p>
+<p class="p1">01/30/2023,400.59</p>
+<p class="p1">01/27/2023,405.68</p>
+<p class="p1">01/26/2023,404.75</p>
+<p class="p1">01/25/2023,400.35</p>
+<p class="p1">01/24/2023,400.2</p>
+<p class="p1">01/23/2023,400.63</p>
+<p class="p1">01/20/2023,395.88</p>
+<p class="p1">01/19/2023,388.64</p>
+<p class="p1">01/18/2023,391.49</p>
+<p class="p1">01/17/2023,397.77</p>
+<p class="p1">01/13/2023,398.5</p>
+<p class="p1">1/12/23,396.96</p>
+<p class="p1">1/11/23,395.52</p>
+<p class="p1">1/10/23,390.58</p>
+<p class="p1">1/9/23,387.86</p>
+<p class="p1">1/6/23,388.08</p>
+<p class="p1">1/5/23,379.38</p>
+<p class="p1">1/4/23,383.76</p>
+<p class="p1">1/3/23,380.82</p>
+<p class="p1">12/30/2022,382.43</p>
+<p class="p1">12/29/2022,383.44</p>
+<p class="p1">12/28/2022,376.66</p>
+<p class="p1">12/27/2022,381.4</p>
+<p class="p1">12/23/2022,382.91</p>
+<p class="p1">12/22/2022,380.72</p>
+<p class="p1">12/21/2022,386.23</p>
+<p class="p1">12/20/2022,380.54</p>
+<p class="p1">12/19/2022,380.02</p>
+<p class="p1">12/16/2022,383.27</p>
+<p class="p1">12/15/2022,389.63</p>
+<p class="p1">12/14/2022,399.4</p>
+<p class="p1">12/13/2022,401.97</p>
+<p class="p1">12/12/22,398.95</p>
+<p class="p1">12/9/22,393.28</p>
+<p class="p1">12/8/22,396.24</p>
+<p class="p1">12/7/22,393.16</p>
+<p class="p1">12/6/22,393.83</p>
+<p class="p1">12/5/22,399.59</p>
+<p class="p1">12/2/22,406.91</p>
+<p class="p1">12/1/22,407.38</p>
+<p class="p1">11/30/2022,407.68</p>
+<p class="p1">11/29/2022,395.23</p>
+<p class="p1">11/28/2022,395.91</p>
+<p class="p1">11/25/2022,402.33</p>
+<p class="p1">11/23/2022,402.42</p>
+<p class="p1">11/22/2022,399.9</p>
+<p class="p1">11/21/2022,394.59</p>
+<p class="p1">11/18/2022,396.03</p>
+<p class="p1">11/17/2022,394.24</p>
+<p class="p1">11/16/2022,395.45</p>
+<p class="p1">11/15/2022,398.49</p>
+<p class="p1">11/14/2022,395.12</p>
+<p class="p1">11/11/22,398.51</p>
+<p class="p1">11/10/22,394.69</p>
+<p class="p1">11/9/22,374.13</p>
+<p class="p1">11/8/22,382</p>
+<p class="p1">11/7/22,379.95</p>
+<p class="p1">11/4/22,376.35</p>
+<p class="p1">11/3/22,371.01</p>
+<p class="p1">11/2/22,374.87</p>
+<p class="p1">11/1/22,384.52</p>
+<p class="p1">10/31/2022,386.21</p>
+<p class="p1">10/28/2022,389.02</p>
+<p class="p1">10/27/2022,379.98</p>
+<p class="p1">10/26/2022,382.02</p>
+<p class="p1">10/25/2022,384.92</p>
+<p class="p1">10/24/2022,378.87</p>
+<p class="p1">10/21/2022,374.29</p>
+<p class="p1">10/20/2022,365.41</p>
+<p class="p1">10/19/2022,368.5</p>
+<p class="p1">10/18/2022,371.13</p>
+<p class="p1">10/17/2022,366.82</p>
+<p class="p1">10/14/2022,357.63</p>
+<p class="p1">10/13/2022,365.97</p>
+<p class="p1">10/12/22,356.56</p>
+<p class="p1">10/11/22,357.74</p>
+<p class="p1">10/10/22,360.02</p>
+<p class="p1">10/7/22,362.79</p>
+<p class="p1">10/6/22,373.2</p>
+<p class="p1">10/5/22,377.09</p>
+<p class="p1">10/4/22,377.97</p>
+<p class="p1">10/3/22,366.61</p>
+<p class="p1">09/30/2022,357.18</p>
+<p class="p1">09/29/2022,362.79</p>
+<p class="p1">09/28/2022,370.53</p>
+<p class="p1">09/27/2022,363.38</p>
+<p class="p1">09/26/2022,364.31</p>
+<p class="p1">09/23/2022,367.95</p>
+<p class="p1">09/22/2022,374.22</p>
+<p class="p1">09/21/2022,377.39</p>
+<p class="p1">09/20/2022,384.09</p>
+<p class="p1">09/19/2022,388.55</p>
+<p class="p1">09/16/2022,385.56</p>
+<p class="p1">09/15/2022,390.12</p>
+<p class="p1">09/14/2022,394.6</p>
+<p class="p1">09/13/2022,393.1</p>
+<p class="p1">9/12/22,410.97</p>
+<p class="p1">9/9/22,406.6</p>
+<p class="p1">9/8/22,400.38</p>
+<p class="p1">9/7/22,397.78</p>
+<p class="p1">9/6/22,390.76</p>
+<p class="p1">9/2/22,392.24</p>
+<p class="p1">9/1/22,396.42</p>
+<p class="p1">08/31/2022,395.18</p>
+<p class="p1">08/30/2022,398.21</p>
+<p class="p1">08/29/2022,402.63</p>
+<p class="p1">08/26/2022,405.31</p>
+<p class="p1">08/25/2022,419.51</p>
+<p class="p1">08/24/2022,413.67</p>
+<p class="p1">08/23/2022,412.35</p>
+<p class="p1">08/22/2022,413.35</p>
+<p class="p1">08/19/2022,422.14</p>
+<p class="p1">08/18/2022,427.89</p>
+<p class="p1">08/17/2022,426.65</p>
+<p class="p1">08/16/2022,429.7</p>
+<p class="p1">08/15/2022,428.86</p>
+<p class="p1">8/12/22,427.1</p>
+<p class="p1">8/11/22,419.99</p>
+<p class="p1">8/10/22,419.99</p>
+<p class="p1">8/9/22,411.35</p>
+<p class="p1">8/8/22,412.99</p>
+<p class="p1">8/5/22,413.47</p>
+<p class="p1">8/4/22,414.17</p>
+<p class="p1">8/3/22,414.45</p>
+<p class="p1">8/2/22,408.06</p>
+<p class="p1">8/1/22,410.77</p>
+<p class="p1">07/29/2022,411.99</p>
+<p class="p1">07/28/2022,406.07</p>
+<p class="p1">07/27/2022,401.04</p>
+<p class="p1">07/26/2022,390.89</p>
+<p class="p1">07/25/2022,395.57</p>
+<p class="p1">07/22/2022,395.09</p>
+<p class="p1">07/21/2022,398.79</p>
+<p class="p1">07/20/2022,394.77</p>
+<p class="p1">07/19/2022,392.27</p>
+<p class="p1">07/18/2022,381.95</p>
+<p class="p1">07/15/2022,385.13</p>
+<p class="p1">07/14/2022,377.91</p>
+<p class="p1">07/13/2022,378.83</p>
+<p class="p1">7/12/22,380.83</p>
+<p class="p1">7/11/22,384.23</p>
+<p class="p1">7/8/22,388.67</p>
+<p class="p1">7/7/22,388.99</p>
+<p class="p1">7/6/22,383.25</p>
+<p class="p1">7/5/22,381.96</p>
+<p class="p1">7/1/22,381.24</p>
+<p class="p1">06/30/2022,377.25</p>
+<p class="p1">06/29/2022,380.34</p>
+<p class="p1">06/28/2022,380.65</p>
+<p class="p1">06/27/2022,388.59</p>
+<p class="p1">06/24/2022,390.08</p>
+<p class="p1">06/23/2022,378.06</p>
+<p class="p1">06/22/2022,374.39</p>
+<p class="p1">06/21/2022,375.07</p>
+<p class="p1">06/17/2022,365.86</p>
+<p class="p1">06/16/2022,366.65</p>
+<p class="p1">06/15/2022,379.2</p>
+<p class="p1">06/14/2022,373.87</p>
+<p class="p1">06/13/2022,375</p>
+<p class="p1">6/10/22,389.8</p>
+<p class="p1">6/9/22,401.44</p>
+<p class="p1">6/8/22,411.22</p>
+<p class="p1">6/7/22,415.74</p>
+<p class="p1">6/6/22,411.79</p>
+<p class="p1">6/3/22,410.54</p>
+<p class="p1">6/2/22,417.39</p>
+<p class="p1">6/1/22,409.59</p>
+<p class="p1">05/31/2022,412.93</p>
+<p class="p1">05/27/2022,415.26</p>
+<p class="p1">05/26/2022,405.31</p>
+<p class="p1">05/25/2022,397.37</p>
+<p class="p1">05/24/2022,393.89</p>
+<p class="p1">05/23/2022,396.92</p>
+<p class="p1">05/20/2022,389.63</p>
+<p class="p1">05/19/2022,389.46</p>
+<p class="p1">05/18/2022,391.86</p>
+<p class="p1">05/17/2022,408.32</p>
+<p class="p1">05/16/2022,400.09</p>
+<p class="p1">05/13/2022,401.72</p>
+<p class="p1">5/12/22,392.34</p>
+<p class="p1">5/11/22,392.75</p>
+<p class="p1">5/10/22,399.09</p>
+<p class="p1">5/9/22,398.17</p>
+<p class="p1">5/6/22,411.34</p>
+<p class="p1">5/5/22,413.81</p>
+<p class="p1">5/4/22,429.06</p>
+<p class="p1">5/3/22,416.38</p>
+<p class="p1">5/2/22,414.48</p>
+<p class="p1">04/29/2022,412</p>
+<p class="p1">04/28/2022,427.81</p>
+<p class="p1">04/27/2022,417.27</p>
+<p class="p1">04/26/2022,416.1</p>
+<p class="p1">04/25/2022,428.51</p>
+<p class="p1">04/22/2022,426.04</p>
+<p class="p1">04/21/2022,438.06</p>
+<p class="p1">04/20/2022,444.71</p>
+<p class="p1">04/19/2022,445.04</p>
+<p class="p1">04/18/2022,437.97</p>
+<p class="p1">04/14/2022,437.79</p>
+<p class="p1">04/13/2022,443.31</p>
+<p class="p1">4/12/22,438.29</p>
+<p class="p1">4/11/22,439.92</p>
+<p class="p1">4/8/22,447.57</p>
+<p class="p1">4/7/22,448.77</p>
+<p class="p1">4/6/22,446.52</p>
+<p class="p1">4/5/22,451.03</p>
+<p class="p1">4/4/22,456.8</p>
+<p class="p1">4/1/22,452.92</p>
+<p class="p1">03/31/2022,451.64</p>
+<p class="p1">03/30/2022,458.7</p>
+<p class="p1">03/29/2022,461.55</p>
+<p class="p1">03/28/2022,455.91</p>
+<p class="p1">03/25/2022,452.69</p>
+<p class="p1">03/24/2022,450.49</p>
+<p class="p1">03/23/2022,443.8</p>
+<p class="p1">03/22/2022,449.59</p>
+<p class="p1">03/21/2022,444.39</p>
+<p class="p1">03/18/2022,444.52</p>
+<p class="p1">03/17/2022,441.07</p>
+<p class="p1">03/16/2022,435.62</p>
+<p class="p1">03/15/2022,426.17</p>
+<p class="p1">03/14/2022,417</p>
+<p class="p1">3/11/22,420.07</p>
+<p class="p1">3/10/22,425.48</p>
+<p class="p1">3/9/22,427.41</p>
+<p class="p1">3/8/22,416.25</p>
+<p class="p1">3/7/22,419.43</p>
+<p class="p1">3/4/22,432.17</p>
+<p class="p1">3/3/22,435.71</p>
+<p class="p1">3/2/22,437.89</p>
+<p class="p1">3/1/22,429.98</p>
+<p class="p1">02/28/2022,436.63</p>
+<p class="p1">02/25/2022,437.75</p>
+<p class="p1">02/24/2022,428.3</p>
+<p class="p1">02/23/2022,421.95</p>
+<p class="p1">02/22/2022,429.57</p>
+<p class="p1">02/18/2022,434.23</p>
+<p class="p1">02/17/2022,437.06</p>
+<p class="p1">02/16/2022,446.6</p>
+<p class="p1">02/15/2022,446.1</p>
+<p class="p1">02/14/2022,439.02</p>
+<p class="p1">2/11/22,440.46</p>
+<p class="p1">2/10/22,449.32</p>
+<p class="p1">2/9/22,457.54</p>
+<p class="p1">2/8/22,450.94</p>
+<p class="p1">2/7/22,447.26</p>
+<p class="p1">2/4/22,448.7</p>
+<p class="p1">2/3/22,446.6</p>
+<p class="p1">2/2/22,457.35</p>
+<p class="p1">2/1/22,452.95</p>
+<p class="p1">01/31/2022,449.91</p>
+<p class="p1">01/28/2022,441.95</p>
+<p class="p1">01/27/2022,431.24</p>
+<p class="p1">01/26/2022,433.38</p>
+<p class="p1">01/25/2022,434.47</p>
+<p class="p1">01/24/2022,439.84</p>
+<p class="p1">01/21/2022,437.98</p>
+<p class="p1">01/20/2022,446.75</p>
+<p class="p1">01/19/2022,451.75</p>
+<p class="p1">01/18/2022,456.49</p>
+<p class="p1">01/14/2022,464.72</p>
+<p class="p1">01/13/2022,464.53</p>
+<p class="p1">1/12/22,471.02</p>
+<p class="p1">1/11/22,469.75</p>
+<p class="p1">1/10/22,465.51</p>
+<p class="p1">1/7/22,466.09</p>
+<p class="p1">1/6/22,467.94</p>
+<p class="p1">1/5/22,468.38</p>
+<p class="p1">1/4/22,477.55</p>
+<p class="p1">1/3/22,477.71</p>
+<p class="p1">12/31/2021,474.96</p>
+<p class="p1">12/30/2021,476.16</p>
+<p class="p1">12/29/2021,477.48</p>
+<p class="p1">12/28/2021,476.87</p>
+<p class="p1">12/27/2021,477.26</p>
+<p class="p1">12/23/2021,470.6</p>
+<p class="p1">12/22/2021,467.69</p>
+<p class="p1">12/21/2021,463.06</p>
+<p class="p1">12/20/2021,454.98</p>
+<p class="p1">12/17/2021,459.87</p>
+<p class="p1">12/16/2021,466.45</p>
+<p class="p1">12/15/2021,470.6</p>
+<p class="p1">12/14/2021,463.36</p>
+<p class="p1">12/13/2021,466.57</p>
+<p class="p1">12/10/21,470.74</p>
+<p class="p1">12/9/21,466.35</p>
+<p class="p1">12/8/21,469.52</p>
+<p class="p1">12/7/21,468.28</p>
+<p class="p1">12/6/21,458.79</p>
+<p class="p1">12/3/21,453.42</p>
+<p class="p1">12/2/21,457.4</p>
+<p class="p1">12/1/21,450.5</p>
+<p class="p1">11/30/2021,455.56</p>
+<p class="p1">11/29/2021,464.6</p>
+<p class="p1">11/26/2021,458.97</p>
+<p class="p1">11/24/2021,469.44</p>
+<p class="p1">11/23/2021,468.19</p>
+<p class="p1">11/22/2021,467.57</p>
+<p class="p1">11/19/2021,468.89</p>
+<p class="p1">11/18/2021,469.73</p>
+<p class="p1">11/17/2021,468.14</p>
+<p class="p1">11/16/2021,469.28</p>
+<p class="p1">11/15/2021,467.43</p>
+<p class="p1">11/12/21,467.27</p>
+<p class="p1">11/11/21,463.77</p>
+<p class="p1">11/10/21,463.62</p>
+<p class="p1">11/9/21,467.38</p>
+<p class="p1">11/8/21,468.93</p>
+<p class="p1">11/5/21,468.53</p>
+<p class="p1">11/4/21,466.91</p>
+<p class="p1">11/3/21,464.72</p>
+<p class="p1">11/2/21,461.9</p>
+<p class="p1">11/1/21,460.04</p>
+<p class="p1">10/29/2021,459.25</p>
+<p class="p1">10/28/2021,458.32</p>
+<p class="p1">10/27/2021,453.94</p>
+<p class="p1">10/26/2021,455.96</p>
+<p class="p1">10/25/2021,455.55</p>
+<p class="p1">10/22/2021,453.12</p>
+<p class="p1">10/21/2021,453.59</p>
+<p class="p1">10/20/2021,452.41</p>
+<p class="p1">10/19/2021,450.64</p>
+<p class="p1">10/18/2021,447.19</p>
+<p class="p1">10/15/2021,445.87</p>
+<p class="p1">10/14/2021,442.5</p>
+<p class="p1">10/13/2021,435.18</p>
+<p class="p1">10/12/21,433.62</p>
+<p class="p1">10/11/21,434.69</p>
+<p class="p1">10/8/21,437.86</p>
+<p class="p1">10/7/21,438.66</p>
+<p class="p1">10/6/21,434.9</p>
+<p class="p1">10/5/21,433.1</p>
+<p class="p1">10/4/21,428.64</p>
+<p class="p1">10/1/21,434.24</p>
+<p class="p1">09/30/2021,429.14</p>
+<p class="p1">09/29/2021,434.45</p>
+<p class="p1">09/28/2021,433.72</p>
+<p class="p1">09/27/2021,442.64</p>
+<p class="p1">09/24/2021,443.91</p>
+<p class="p1">09/23/2021,443.18</p>
+<p class="p1">09/22/2021,437.86</p>
+<p class="p1">09/21/2021,433.63</p>
+<p class="p1">09/20/2021,434.04</p>
+<p class="p1">09/17/2021,441.4</p>
+<p class="p1">09/16/2021,447.17</p>
+<p class="p1">09/15/2021,447.88</p>
+<p class="p1">09/14/2021,444.17</p>
+<p class="p1">09/13/2021,446.58</p>
+<p class="p1">9/10/21,445.44</p>
+<p class="p1">9/9/21,448.98</p>
+<p class="p1">9/8/21,450.91</p>
+<p class="p1">9/7/21,451.46</p>
+<p class="p1">9/3/21,453.08</p>
+<p class="p1">9/2/21,453.19</p>
+<p class="p1">9/1/21,451.8</p>
+<p class="p1">08/31/2021,451.56</p>
+<p class="p1">08/30/2021,452.23</p>
+<p class="p1">08/27/2021,450.25</p>
+<p class="p1">08/26/2021,446.26</p>
+<p class="p1">08/25/2021,448.91</p>
+<p class="p1">08/24/2021,447.97</p>
+<p class="p1">08/23/2021,447.26</p>
+<p class="p1">08/20/2021,443.36</p>
+<p class="p1">08/19/2021,439.86</p>
+<p class="p1">08/18/2021,439.18</p>
+<p class="p1">08/17/2021,444.04</p>
+<p class="p1">08/16/2021,446.97</p>
+<p class="p1">08/13/2021,445.92</p>
+<p class="p1">8/12/21,445.11</p>
+<p class="p1">8/11/21,443.78</p>
+<p class="p1">8/10/21,442.68</p>
+<p class="p1">8/9/21,442.13</p>
+<p class="p1">8/8/21,442.49</p>
+<p class="p1">8/7/21,442.49</p>
+<p class="p1">8/6/21,442.49</p>
+<p class="p1">8/5/21,441.76</p>
+<p class="p1">8/4/21,438.98</p>
+<p class="p1">8/3/21,441.15</p>
+<p class="p1">8/2/21,437.59</p>
+<p class="p1">07/30/2021,438.51</p>
+<p class="p1">07/29/2021,440.65</p>
+<p class="p1">07/28/2021,438.83</p>
+<p class="p1">07/27/2021,439.01</p>
+<p class="p1">07/26/2021,441.02</p>
+<p class="p1">07/23/2021,439.94</p>
+<p class="p1">07/22/2021,435.46</p>
+<p class="p1">07/21/2021,434.55</p>
+<p class="p1">07/20/2021,431.06</p>
+<p class="p1">07/19/2021,424.97</p>
+<p class="p1">07/16/2021,431.34</p>
+<p class="p1">07/15/2021,434.75</p>
+<p class="p1">07/14/2021,436.24</p>
+<p class="p1">07/13/2021,435.59</p>
+<p class="p1">7/12/21,437.08</p>
+<p class="p1">7/9/21,435.52</p>
+<p class="p1">7/8/21,430.92</p>
+<p class="p1">7/7/21,434.46</p>
+<p class="p1">7/6/21,432.93</p>
+<p class="p1">7/5/21,433.72</p>
+<p class="p1">7/4/21,433.72</p>
+<p class="p1">7/3/21,433.72</p>
+<p class="p1">7/2/21,433.72</p>
+<p class="p1">7/1/21,430.43</p>
+<p class="p1">06/30/2021,428.06</p>
+<p class="p1">06/29/2021,427.7</p>
+<p class="p1">06/28/2021,427.47</p>
+<p class="p1">06/25/2021,426.61</p>
+<p class="p1">06/24/2021,425.1</p>
+<p class="p1">06/23/2021,422.6</p>
+<p class="p1">06/22/2021,423.11</p>
+<p class="p1">06/21/2021,420.86</p>
+<p class="p1">06/18/2021,414.92</p>
+<p class="p1">06/17/2021,421.97</p>
+<p class="p1">06/16/2021,422.11</p>
+<p class="p1">06/15/2021,424.48</p>
+<p class="p1">06/14/2021,425.26</p>
+<p class="p1">6/11/21,424.31</p>
+<p class="p1">6/10/21,423.61</p>
+<p class="p1">6/9/21,421.65</p>
+<p class="p1">6/8/21,422.28</p>
+<p class="p1">6/7/21,422.19</p>
+<p class="p1">6/4/21,422.6</p>
+<p class="p1">6/3/21,418.77</p>
+<p class="p1">6/2/21,420.33</p>
+<p class="p1">6/1/21,419.67</p>
+<p class="p1">05/28/2021,420.04</p>
+<p class="p1">05/27/2021,419.29</p>
+<p class="p1">05/26/2021,419.07</p>
+<p class="p1">05/25/2021,418.24</p>
+<p class="p1">05/24/2021,419.17</p>
+<p class="p1">05/21/2021,414.94</p>
+<p class="p1">05/20/2021,415.28</p>
+<p class="p1">05/19/2021,410.86</p>
+<p class="p1">05/18/2021,411.94</p>
+<p class="p1">05/17/2021,415.52</p>
+<p class="p1">05/14/2021,416.58</p>
+<p class="p1">05/13/2021,410.28</p>
+<p class="p1">5/12/21,405.41</p>
+<p class="p1">5/11/21,414.21</p>
+<p class="p1">5/10/21,417.94</p>
+<p class="p1">5/7/21,422.12</p>
+<p class="p1">5/6/21,419.07</p>
+<p class="p1">5/5/21,415.75</p>
+<p class="p1">5/4/21,415.62</p>
+<p class="p1">5/3/21,418.2</p>
+<p class="p1">04/30/2021,417.3</p>
+<p class="p1">04/29/2021,420.06</p>
+<p class="p1">04/28/2021,417.4</p>
+<p class="p1">04/27/2021,417.52</p>
+<p class="p1">04/26/2021,417.61</p>
+<p class="p1">04/23/2021,416.74</p>
+<p class="p1">04/22/2021,412.27</p>
+<p class="p1">04/21/2021,416.07</p>
+<p class="p1">04/20/2021,412.17</p>
+<p class="p1">04/19/2021,415.21</p>
+<p class="p1">04/16/2021,417.26</p>
+<p class="p1">04/15/2021,415.87</p>
+<p class="p1">04/14/2021,411.45</p>
+<p class="p1">04/13/2021,412.86</p>
+<p class="p1">4/12/21,411.64</p>
+<p class="p1">4/9/21,411.49</p>
+<p class="p1">4/8/21,408.52</p>
+<p class="p1">4/7/21,406.59</p>
+<p class="p1">4/6/21,406.12</p>
+<p class="p1">4/5/21,406.36</p>
+<p class="p1">4/1/21,400.61</p>
+<p class="p1">03/31/2021,396.33</p>
+<p class="p1">03/30/2021,394.73</p>
+<p class="p1">03/29/2021,395.78</p>
+<p class="p1">03/26/2021,395.98</p>
+<p class="p1">03/25/2021,389.7</p>
+<p class="p1">03/24/2021,387.52</p>
+<p class="p1">03/23/2021,389.5</p>
+<p class="p1">03/22/2021,392.59</p>
+<p class="p1">03/19/2021,389.48</p>
+<p class="p1">03/18/2021,391.48</p>
+<p class="p1">03/17/2021,397.26</p>
+<p class="p1">03/16/2021,395.91</p>
+<p class="p1">03/15/2021,396.41</p>
+<p class="p1">3/12/21,394.06</p>
+<p class="p1">3/11/21,393.53</p>
+<p class="p1">3/10/21,389.58</p>
+<p class="p1">3/9/21,387.17</p>
+<p class="p1">3/8/21,381.72</p>
+<p class="p1">3/5/21,383.63</p>
+<p class="p1">3/4/21,376.7</p>
+<p class="p1">3/3/21,381.42</p>
+<p class="p1">3/2/21,386.54</p>
+<p class="p1">3/1/21,389.58</p>
+<p class="p1">02/26/2021,380.36</p>
+<p class="p1">02/25/2021,382.33</p>
+<p class="p1">02/24/2021,391.77</p>
+<p class="p1">02/23/2021,387.5</p>
+<p class="p1">02/22/2021,387.03</p>
+<p class="p1">02/19/2021,390.03</p>
+<p class="p1">02/18/2021,390.72</p>
+<p class="p1">02/17/2021,392.39</p>
+<p class="p1">02/16/2021,392.3</p>
+<p class="p1">2/12/21,392.64</p>
+<p class="p1">2/11/21,390.71</p>
+<p class="p1">2/10/21,390.08</p>
+<p class="p1">2/9/21,390.25</p>
+<p class="p1">2/8/21,390.51</p>
+<p class="p1">2/5/21,387.71</p>
+<p class="p1">2/4/21,386.19</p>
+<p class="p1">2/3/21,381.85</p>
+<p class="p1">2/2/21,381.55</p>
+<p class="p1">2/1/21,376.23</p>
+<p class="p1">01/29/2021,370.07</p>
+<p class="p1">01/28/2021,377.63</p>
+<p class="p1">01/27/2021,374.41</p>
+<p class="p1">01/26/2021,383.79</p>
+<p class="p1">01/25/2021,384.39</p>
+<p class="p1">01/22/2021,382.88</p>
+<p class="p1">01/21/2021,384.24</p>
+<p class="p1">01/20/2021,383.89</p>
+<p class="p1">01/19/2021,378.65</p>
+<p class="p1">01/15/2021,375.7</p>
+<p class="p1">01/14/2021,378.46</p>
+<p class="p1">01/13/2021,379.79</p>
+<p class="p1">1/12/21,378.77</p>
+<p class="p1">1/11/21,378.69</p>
+<p class="p1">1/8/21,381.26</p>
+<p class="p1">1/7/21,379.1</p>
+<p class="p1">1/6/21,373.55</p>
+<p class="p1">1/5/21,371.33</p>
+<p class="p1">1/4/21,368.79</p>
+<p class="p1">12/31/2020,373.88</p>
+<p class="p1">12/30/2020,371.99</p>
+<p class="p1">12/29/2020,371.46</p>
+<p class="p1">12/28/2020,372.17</p>
+<p class="p1">12/24/2020,369</p>
+<p class="p1">12/23/2020,367.57</p>
+<p class="p1">12/22/2020,367.24</p>
+<p class="p1">12/21/2020,367.86</p>
+<p class="p1">12/18/2020,369.18</p>
+<p class="p1">12/17/2020,372.24</p>
+<p class="p1">12/16/2020,370.17</p>
+<p class="p1">12/15/2020,369.59</p>
+<p class="p1">12/14/2020,364.66</p>
+<p class="p1">12/11/20,366.3</p>
+<p class="p1">12/10/20,366.73</p>
+<p class="p1">12/9/20,366.85</p>
+<p class="p1">12/8/20,370.17</p>
+<p class="p1">12/7/20,369.09</p>
+<p class="p1">12/4/20,369.85</p>
+<p class="p1">12/3/20,366.69</p>
+<p class="p1">12/2/20,366.79</p>
+<p class="p1">12/1/20,366.02</p>
+<p class="p1">11/30/2020,362.06</p>
+<p class="p1">11/27/2020,363.67</p>
+<p class="p1">11/25/2020,362.66</p>
+<p class="p1">11/24/2020,363.22</p>
+<p class="p1">11/23/2020,357.46</p>
+<p class="p1">11/20/2020,355.33</p>
+<p class="p1">11/19/2020,357.78</p>
+<p class="p1">11/18/2020,356.28</p>
+<p class="p1">11/17/2020,360.62</p>
+<p class="p1">11/16/2020,362.57</p>
+<p class="p1">11/13/2020,358.1</p>
+<p class="p1">11/12/20,353.21</p>
+<p class="p1">11/11/20,356.67</p>
+<p class="p1">11/10/20,354.04</p>
+<p class="p1">11/9/20,354.56</p>
+<p class="p1">11/6/20,350.16</p>
+<p class="p1">11/5/20,350.24</p>
+<p class="p1">11/4/20,343.54</p>
+<p class="p1">11/3/20,336.03</p>
+<p class="p1">11/2/20,330.2</p>
+<p class="p1">10/30/2020,326.54</p>
+<p class="p1">10/29/2020,329.98</p>
+<p class="p1">10/28/2020,326.66</p>
+<p class="p1">10/27/2020,338.22</p>
+<p class="p1">10/26/2020,339.39</p>
+<p class="p1">10/23/2020,345.78</p>
+<p class="p1">10/22/2020,344.61</p>
+<p class="p1">10/21/2020,342.73</p>
+<p class="p1">10/20/2020,343.38</p>
+<p class="p1">10/19/2020,342.01</p>
+<p class="p1">10/16/2020,347.29</p>
+<p class="p1">10/15/2020,347.5</p>
+<p class="p1">10/14/2020,347.93</p>
+<p class="p1">10/13/2020,350.13</p>
+<p class="p1">10/12/20,352.43</p>
+<p class="p1">10/9/20,346.85</p>
+<p class="p1">10/8/20,343.78</p>
+<p class="p1">10/7/20,340.76</p>
+<p class="p1">10/6/20,334.93</p>
+<p class="p1">10/5/20,339.76</p>
+<p class="p1">10/2/20,333.84</p>
+<p class="p1">10/1/20,337.04</p>
+<p class="p1">09/30/2020,334.89</p>
+<p class="p1">09/29/2020,332.37</p>
+<p class="p1">09/28/2020,334.19</p>
+<p class="p1">09/25/2020,328.73</p>
+<p class="p1">09/24/2020,323.5</p>
+<p class="p1">09/23/2020,322.64</p>
+<p class="p1">09/22/2020,330.3</p>
+<p class="p1">09/21/2020,326.97</p>
+<p class="p1">09/18/2020,330.65</p>
+<p class="p1">09/17/2020,335.84</p>
+<p class="p1">09/16/2020,338.82</p>
+<p class="p1">09/15/2020,340.17</p>
+<p class="p1">09/14/2020,338.46</p>
+<p class="p1">9/11/20,334.06</p>
+<p class="p1">9/10/20,333.89</p>
+<p class="p1">9/9/20,339.79</p>
+<p class="p1">9/8/20,333.21</p>
+<p class="p1">9/4/20,342.57</p>
+<p class="p1">9/3/20,345.39</p>
+<p class="p1">9/2/20,357.7</p>
+<p class="p1">9/1/20,352.6</p>
+<p class="p1">08/31/2020,349.31</p>
+<p class="p1">08/28/2020,350.58</p>
+<p class="p1">08/27/2020,348.33</p>
+<p class="p1">08/26/2020,347.57</p>
+<p class="p1">08/25/2020,344.12</p>
+<p class="p1">08/24/2020,342.92</p>
+<p class="p1">08/21/2020,339.48</p>
+<p class="p1">08/20/2020,338.28</p>
+<p class="p1">08/19/2020,337.23</p>
+<p class="p1">08/18/2020,338.64</p>
+<p class="p1">08/17/2020,337.91</p>
+<p class="p1">08/14/2020,336.84</p>
+<p class="p1">08/13/2020,336.83</p>
+<p class="p1">8/12/20,337.44</p>
+<p class="p1">8/11/20,332.8</p>
+<p class="p1">8/10/20,335.57</p>
+<p class="p1">8/7/20,334.57</p>
+<p class="p1">8/6/20,334.33</p>
+<p class="p1">8/5/20,332.11</p>
+<p class="p1">8/4/20,330.06</p>
+<p class="p1">8/3/20,328.79</p>
+<p class="p1">07/31/2020,326.52</p>
+<p class="p1">07/30/2020,323.96</p>
+<p class="p1">07/29/2020,325.12</p>
+<p class="p1">07/28/2020,321.17</p>
+<p class="p1">07/27/2020,323.22</p>
+<p class="p1">07/24/2020,320.88</p>
+<p class="p1">07/23/2020,322.96</p>
+<p class="p1">07/22/2020,326.86</p>
+<p class="p1">07/21/2020,325.01</p>
+<p class="p1">07/20/2020,324.32</p>
+<p class="p1">07/17/2020,321.72</p>
+<p class="p1">07/16/2020,320.79</p>
+<p class="p1">07/15/2020,321.85</p>
+<p class="p1">07/14/2020,318.92</p>
+<p class="p1">07/13/2020,314.84</p>
+<p class="p1">7/10/20,317.59</p>
+<p class="p1">7/9/20,314.38</p>
+<p class="p1">7/8/20,316.18</p>
+<p class="p1">7/7/20,313.78</p>
+<p class="p1">7/6/20,317.05</p>
+<p class="p1">7/2/20,312.23</p>
+<p class="p1">7/1/20,310.52</p>
+<p class="p1">06/30/2020,308.36</p>
+<p class="p1">06/29/2020,304.46</p>
+<p class="p1">06/26/2020,300.05</p>
+<p class="p1">06/25/2020,307.35</p>
+<p class="p1">06/24/2020,304.09</p>
+<p class="p1">06/23/2020,312.05</p>
+<p class="p1">06/22/2020,310.62</p>
+<p class="p1">06/19/2020,308.64</p>
+<p class="p1">06/18/2020,311.78</p>
+<p class="p1">06/17/2020,311.66</p>
+<p class="p1">06/16/2020,312.96</p>
+<p class="p1">06/15/2020,307.05</p>
+<p class="p1">6/12/20,304.21</p>
+<p class="p1">6/11/20,300.61</p>
+<p class="p1">6/10/20,319</p>
+<p class="p1">6/9/20,320.79</p>
+<p class="p1">6/8/20,323.2</p>
+<p class="p1">6/5/20,319.34</p>
+<p class="p1">6/4/20,311.36</p>
+<p class="p1">6/3/20,312.18</p>
+<p class="p1">6/2/20,308.08</p>
+<p class="p1">6/1/20,305.55</p>
+<p class="p1">05/29/2020,304.32</p>
+<p class="p1">05/28/2020,302.97</p>
+<p class="p1">05/27/2020,303.53</p>
+<p class="p1">05/26/2020,299.08</p>
+<p class="p1">05/22/2020,295.44</p>
+<p class="p1">05/21/2020,294.88</p>
+<p class="p1">05/20/2020,296.93</p>
+<p class="p1">05/19/2020,291.97</p>
+<p class="p1">05/18/2020,295</p>
+<p class="p1">05/15/2020,286.28</p>
+<p class="p1">05/14/2020,284.97</p>
+<p class="p1">05/13/2020,281.6</p>
+<p class="p1">5/12/20,286.67</p>
+<p class="p1">5/11/20,292.5</p>
+<p class="p1">5/8/20,292.44</p>
+<p class="p1">5/7/20,287.68</p>
+<p class="p1">5/6/20,284.25</p>
+<p class="p1">5/5/20,286.19</p>
+<p class="p1">5/4/20,283.57</p>
+<p class="p1">5/1/20,282.79</p>
+<p class="p1">04/30/2020,290.48</p>
+<p class="p1">04/29/2020,293.21</p>
+<p class="p1">04/28/2020,285.73</p>
+<p class="p1">04/27/2020,287.05</p>
+<p class="p1">04/24/2020,282.97</p>
+<p class="p1">04/23/2020,279.08</p>
+<p class="p1">04/22/2020,279.1</p>
+<p class="p1">04/21/2020,273.04</p>
+<p class="p1">04/20/2020,281.59</p>
+<p class="p1">04/17/2020,286.64</p>
+<p class="p1">04/16/2020,279.1</p>
+<p class="p1">04/15/2020,277.76</p>
+<p class="p1">04/14/2020,283.79</p>
+<p class="p1">04/13/2020,275.66</p>
+<p class="p1">4/9/20,278.2</p>
+<p class="p1">4/8/20,274.03</p>
+<p class="p1">4/7/20,265.13</p>
+<p class="p1">4/6/20,264.86</p>
+<p class="p1">4/3/20,248.19</p>
+<p class="p1">4/2/20,251.83</p>
+<p class="p1">4/1/20,246.15</p>
+<p class="p1">03/31/2020,257.75</p>
+<p class="p1">03/30/2020,261.65</p>
+<p class="p1">03/27/2020,253.42</p>
+<p class="p1">03/26/2020,261.2</p>
+<p class="p1">03/25/2020,246.79</p>
+<p class="p1">03/24/2020,243.15</p>
+<p class="p1">03/23/2020,222.95</p>
+<p class="p1">03/20/2020,228.8</p>
+<p class="p1">03/19/2020,240.51</p>
+<p class="p1">03/18/2020,240</p>
+<p class="p1">03/17/2020,252.8</p>
+<p class="p1">03/16/2020,239.85</p>
+<p class="p1">03/13/2020,269.32</p>
+<p class="p1">3/12/20,248.11</p>
+<p class="p1">3/11/20,274.36</p>
+<p class="p1">3/10/20,288.42</p>
+<p class="p1">3/9/20,274.23</p>
+<p class="p1">3/6/20,297.46</p>
+<p class="p1">3/5/20,302.46</p>
+<p class="p1">3/4/20,312.86</p>
+<p class="p1">3/3/20,300.24</p>
+<p class="p1">3/2/20,309.09</p>
+<p class="p1">02/28/2020,296.26</p>
+<p class="p1">02/27/2020,297.51</p>
+<p class="p1">02/26/2020,311.5</p>
+<p class="p1">02/25/2020,312.65</p>
+<p class="p1">02/24/2020,322.42</p>
+<p class="p1">02/21/2020,333.48</p>
+<p class="p1">02/20/2020,336.95</p>
+<p class="p1">02/19/2020,338.34</p>
+<p class="p1">02/18/2020,336.73</p>
+<p class="p1">02/14/2020,337.6</p>
+<p class="p1">02/13/2020,337.06</p>
+<p class="p1">2/12/20,337.42</p>
+<p class="p1">2/11/20,335.26</p>
+<p class="p1">2/10/20,334.68</p>
+<p class="p1">2/7/20,332.2</p>
+<p class="p1">2/6/20,333.98</p>
+<p class="p1">2/5/20,332.86</p>
+<p class="p1">2/4/20,329.06</p>
+<p class="p1">2/3/20,324.12</p>
+<p class="p1">01/31/2020,321.73</p>
+<p class="p1">01/30/2020,327.68</p>
+<p class="p1">01/29/2020,326.62</p>
+<p class="p1">01/28/2020,326.89</p>
+<p class="p1">01/27/2020,323.5</p>
+<p class="p1">01/24/2020,328.77</p>
+<p class="p1">01/23/2020,331.72</p>
+<p class="p1">01/22/2020,331.34</p>
+<p class="p1">01/21/2020,331.3</p>
+<p class="p1">01/17/2020,331.95</p>
+<p class="p1">01/16/2020,330.92</p>
+<p class="p1">01/15/2020,328.19</p>
+<p class="p1">01/14/2020,327.45</p>
+<p class="p1">01/13/2020,327.95</p>
+<p class="p1">1/10/20,325.71</p>
+<p class="p1">1/9/20,326.65</p>
+<p class="p1">1/8/20,324.45</p>
+<p class="p1">1/7/20,322.73</p>
+<p class="p1">1/6/20,323.64</p>
+<p class="p1">1/3/20,322.41</p>
+<p class="p1">1/2/20,324.87</p>
+<p class="p1">12/31/2019,321.86</p>
+<p class="p1">12/30/2019,321.08</p>
+<p class="p1">12/27/2019,322.86</p>
+<p class="p1">12/26/2019,322.94</p>
+<p class="p1">12/24/2019,321.23</p>
+<p class="p1">12/23/2019,321.22</p>
+<p class="p1">12/20/2019,320.73</p>
+<p class="p1">12/19/2019,320.9</p>
+<p class="p1">12/18/2019,319.59</p>
+<p class="p1">12/17/2019,319.57</p>
+<p class="p1">12/16/2019,319.5</p>
+<p class="p1">12/13/2019,317.32</p>
+<p class="p1">12/12/19,317.13</p>
+<p class="p1">12/11/19,314.42</p>
+<p class="p1">12/10/19,313.53</p>
+<p class="p1">12/9/19,313.88</p>
+<p class="p1">12/6/19,314.87</p>
+<p class="p1">12/5/19,312.02</p>
+<p class="p1">12/4/19,311.46</p>
+<p class="p1">12/3/19,309.55</p>
+<p class="p1">12/2/19,311.64</p>
+<p class="p1">11/29/2019,314.31</p>
+<p class="p1">11/27/2019,315.48</p>
+<p class="p1">11/26/2019,314.08</p>
+<p class="p1">11/25/2019,313.37</p>
+<p class="p1">11/22/2019,310.96</p>
+<p class="p1">11/21/2019,310.27</p>
+<p class="p1">11/20/2019,310.77</p>
+<p class="p1">11/19/2019,311.93</p>
+<p class="p1">11/18/2019,312.02</p>
+<p class="p1">11/15/2019,311.79</p>
+<p class="p1">11/14/2019,309.55</p>
+<p class="p1">11/13/2019,309.1</p>
+<p class="p1">11/12/19,309</p>
+<p class="p1">11/11/19,308.35</p>
+<p class="p1">11/8/19,308.94</p>
+<p class="p1">11/7/19,308.18</p>
+<p class="p1">11/6/19,307.1</p>
+<p class="p1">11/5/19,307.03</p>
+<p class="p1">11/4/19,307.37</p>
+<p class="p1">11/1/19,306.14</p>
+<p class="p1">10/31/2019,303.33</p>
+<p class="p1">10/30/2019,304.14</p>
+<p class="p1">10/29/2019,303.21</p>
+<p class="p1">10/28/2019,303.3</p>
+<p class="p1">10/25/2019,301.6</p>
+<p class="p1">10/24/2019,300.37</p>
+<p class="p1">10/23/2019,299.88</p>
+<p class="p1">10/22/2019,299.01</p>
+<p class="p1">10/21/2019,299.99</p>
+<p class="p1">10/18/2019,297.97</p>
+<p class="p1">10/17/2019,299.28</p>
+<p class="p1">10/16/2019,298.4</p>
+<p class="p1">10/15/2019,298.88</p>
+<p class="p1">10/14/2019,295.95</p>
+<p class="p1">10/11/19,296.28</p>
+<p class="p1">10/10/19,293.24</p>
+<p class="p1">10/9/19,291.27</p>
+<p class="p1">10/8/19,288.53</p>
+<p class="p1">10/7/19,293.08</p>
+<p class="p1">10/4/19,294.35</p>
+<p class="p1">10/3/19,290.42</p>
+<p class="p1">10/2/19,288.06</p>
+<p class="p1">10/1/19,293.24</p>
+<p class="p1">09/30/2019,296.77</p>
+<p class="p1">09/27/2019,295.4</p>
+<p class="p1">09/26/2019,297</p>
+<p class="p1">09/25/2019,297.62</p>
+<p class="p1">09/24/2019,295.87</p>
+<p class="p1">09/23/2019,298.21</p>
+<p class="p1">09/20/2019,298.28</p>
+<p class="p1">09/19/2019,301.08</p>
+<p class="p1">09/18/2019,301.1</p>
+<p class="p1">09/17/2019,300.92</p>
+<p class="p1">09/16/2019,300.16</p>
+<p class="p1">09/13/2019,301.09</p>
+<p class="p1">9/12/19,301.29</p>
+<p class="p1">9/11/19,300.25</p>
+<p class="p1">9/10/19,298.13</p>
+<p class="p1">9/9/19,298.2</p>
+<p class="p1">9/6/19,298.05</p>
+<p class="p1">9/5/19,297.82</p>
+<p class="p1">9/4/19,294.04</p>
+<p class="p1">9/3/19,290.74</p>
+<p class="p1">08/30/2019,292.45</p>
+<p class="p1">08/29/2019,292.58</p>
+<p class="p1">08/28/2019,288.89</p>
+<p class="p1">08/27/2019,286.87</p>
+<p class="p1">08/26/2019,288</p>
+<p class="p1">08/23/2019,284.85</p>
+<p class="p1">08/22/2019,292.36</p>
+<p class="p1">08/21/2019,292.45</p>
+<p class="p1">08/20/2019,290.09</p>
+<p class="p1">08/19/2019,292.33</p>
+<p class="p1">08/16/2019,288.85</p>
+<p class="p1">08/15/2019,284.65</p>
+<p class="p1">08/14/2019,283.9</p>
+<p class="p1">08/13/2019,292.55</p>
+<p class="p1">8/12/19,288.07</p>
+<p class="p1">8/9/19,291.62</p>
+<p class="p1">8/8/19,293.62</p>
+<p class="p1">8/7/19,287.97</p>
+<p class="p1">8/6/19,287.8</p>
+<p class="p1">8/5/19,283.82</p>
+<p class="p1">8/2/19,292.62</p>
+<p class="p1">8/1/19,294.84</p>
+<p class="p1">07/31/2019,297.43</p>
+<p class="p1">07/30/2019,300.72</p>
+<p class="p1">07/29/2019,301.46</p>
+<p class="p1">07/26/2019,302.01</p>
+<p class="p1">07/25/2019,300</p>
+<p class="p1">07/24/2019,301.44</p>
+<p class="p1">07/23/2019,300.03</p>
+<p class="p1">07/22/2019,297.9</p>
+<p class="p1">07/19/2019,297.17</p>
+<p class="p1">07/18/2019,298.83</p>
+<p class="p1">07/17/2019,297.74</p>
+<p class="p1">07/16/2019,299.71</p>
+<p class="p1">07/15/2019,300.75</p>
+<p class="p1">7/12/19,300.65</p>
+<p class="p1">7/11/19,299.31</p>
+<p class="p1">7/10/19,298.61</p>
+<p class="p1">7/9/19,297.19</p>
+<p class="p1">7/8/19,296.82</p>
+<p class="p1">7/5/19,298.46</p>
+<p class="p1">7/3/19,298.8</p>
+<p class="p1">7/2/19,296.43</p>
+<p class="p1">7/1/19,295.66</p>
+<p class="p1">06/28/2019,293</p>
+<p class="p1">06/27/2019,291.5</p>
+<p class="p1">06/26/2019,290.47</p>
+<p class="p1">06/25/2019,290.76</p>
+<p class="p1">06/24/2019,293.64</p>
+<p class="p1">06/21/2019,294</p>
+<p class="p1">06/20/2019,295.86</p>
+<p class="p1">06/19/2019,293.06</p>
+<p class="p1">06/18/2019,292.4</p>
+<p class="p1">06/17/2019,289.37</p>
+<p class="p1">06/14/2019,289.26</p>
+<p class="p1">06/13/2019,289.58</p>
+<p class="p1">6/12/19,288.39</p>
+<p class="p1">6/11/19,288.9</p>
+<p class="p1">6/10/19,288.97</p>
+<p class="p1">6/7/19,287.65</p>
+<p class="p1">6/6/19,284.8</p>
+<p class="p1">6/5/19,282.96</p>
+<p class="p1">6/4/19,280.53</p>
+<p class="p1">6/3/19,274.57</p>
+<p class="p1">05/31/2019,275.27</p>
+<p class="p1">05/30/2019,279.03</p>
+<p class="p1">05/29/2019,278.27</p>
+<p class="p1">05/28/2019,280.15</p>
+<p class="p1">05/24/2019,282.78</p>
+<p class="p1">05/23/2019,282.14</p>
+<p class="p1">05/22/2019,285.63</p>
+<p class="p1">05/21/2019,286.51</p>
+<p class="p1">05/20/2019,283.95</p>
+<p class="p1">05/17/2019,285.84</p>
+<p class="p1">05/16/2019,287.7</p>
+<p class="p1">05/15/2019,285.06</p>
+<p class="p1">05/14/2019,283.4</p>
+<p class="p1">05/13/2019,280.86</p>
+<p class="p1">5/10/19,288.1</p>
+<p class="p1">5/9/19,286.66</p>
+<p class="p1">5/8/19,287.53</p>
+<p class="p1">5/7/19,287.93</p>
+<p class="p1">5/6/19,292.82</p>
+<p class="p1">5/3/19,294.03</p>
+<p class="p1">5/2/19,291.18</p>
+<p class="p1">5/1/19,291.81</p>
+<p class="p1">04/30/2019,294.02</p>
+<p class="p1">04/29/2019,293.87</p>
+<p class="p1">04/26/2019,293.41</p>
+<p class="p1">04/25/2019,292.05</p>
+<p class="p1">04/24/2019,292.23</p>
+<p class="p1">04/23/2019,292.88</p>
+<p class="p1">04/22/2019,290.27</p>
+<p class="p1">04/18/2019,290.02</p>
+<p class="p1">04/17/2019,289.45</p>
+<p class="p1">04/16/2019,290.16</p>
+<p class="p1">04/15/2019,289.97</p>
+<p class="p1">4/12/19,290.16</p>
+<p class="p1">4/11/19,288.21</p>
+<p class="p1">4/10/19,288.29</p>
+<p class="p1">4/9/19,287.31</p>
+<p class="p1">4/8/19,288.79</p>
+<p class="p1">4/5/19,288.57</p>
+<p class="p1">4/4/19,287.18</p>
+<p class="p1">4/3/19,286.42</p>
+<p class="p1">4/2/19,285.97</p>
+<p class="p1">4/1/19,285.83</p>
+<p class="p1">03/29/2019,282.48</p>
+<p class="p1">03/28/2019,280.71</p>
+<p class="p1">03/27/2019,279.65</p>
+<p class="p1">03/26/2019,281.12</p>
+<p class="p1">03/25/2019,279.04</p>
+<p class="p1">03/22/2019,279.25</p>
+<p class="p1">03/21/2019,284.73</p>
+<p class="p1">03/20/2019,281.55</p>
+<p class="p1">03/19/2019,282.4</p>
+<p class="p1">03/18/2019,282.33</p>
+<p class="p1">03/15/2019,281.31</p>
+<p class="p1">03/14/2019,281.16</p>
+<p class="p1">03/13/2019,281.34</p>
+<p class="p1">3/12/19,279.49</p>
+<p class="p1">3/11/19,278.44</p>
+<p class="p1">3/8/19,274.46</p>
+<p class="p1">3/7/19,275.01</p>
+<p class="p1">3/6/19,277.33</p>
+<p class="p1">3/5/19,279.02</p>
+<p class="p1">3/4/19,279.4</p>
+<p class="p1">3/1/19,280.42</p>
+<p class="p1">02/28/2019,278.68</p>
+<p class="p1">02/27/2019,279.2</p>
+<p class="p1">02/26/2019,279.32</p>
+<p class="p1">02/25/2019,279.52</p>
+<p class="p1">02/22/2019,279.14</p>
+<p class="p1">02/21/2019,277.42</p>
+<p class="p1">02/20/2019,278.41</p>
+<p class="p1">02/19/2019,277.85</p>
+<p class="p1">02/15/2019,277.37</p>
+<p class="p1">02/14/2019,274.38</p>
+<p class="p1">02/13/2019,274.99</p>
+<p class="p1">2/12/19,274.1</p>
+<p class="p1">2/11/19,270.62</p>
+<p class="p1">2/8/19,270.47</p>
+<p class="p1">2/7/19,270.14</p>
+<p class="p1">2/6/19,272.74</p>
+<p class="p1">2/5/19,273.1</p>
+<p class="p1">2/4/19,271.96</p>
+<p class="p1">2/1/19,270.06</p>
+<p class="p1">01/31/2019,269.93</p>
+<p class="p1">01/30/2019,267.58</p>
+<p class="p1">01/29/2019,263.41</p>
+<p class="p1">01/28/2019,263.76</p>
+<p class="p1">01/25/2019,265.78</p>
+<p class="p1">01/24/2019,263.55</p>
+<p class="p1">01/23/2019,263.41</p>
+<p class="p1">01/22/2019,262.86</p>
+<p class="p1">01/18/2019,266.46</p>
+<p class="p1">01/17/2019,262.96</p>
+<p class="p1">01/16/2019,260.98</p>
+<p class="p1">01/15/2019,260.35</p>
+<p class="p1">01/14/2019,257.4</p>
+<p class="p1">1/11/19,258.98</p>
+<p class="p1">1/10/19,258.88</p>
+<p class="p1">1/9/19,257.97</p>
+<p class="p1">1/8/19,256.77</p>
+<p class="p1">1/7/19,254.38</p>
+<p class="p1">1/4/19,252.39</p>
+<p class="p1">1/3/19,244.21</p>
+<p class="p1">1/2/19,250.18</p>
+<p class="p1">12/31/2018,249.92</p>
+<p class="p1">12/28/2018,247.75</p>
+<p class="p1">12/27/2018,248.07</p>
+<p class="p1">12/26/2018,246.18</p>
+<p class="p1">12/24/2018,234.34</p>
+<p class="p1">12/21/2018,240.7</p>
+<p class="p1">12/20/2018,247.17</p>
+<p class="p1">12/19/2018,251.26</p>
+<p class="p1">12/18/2018,255.08</p>
+<p class="p1">12/17/2018,255.36</p>
+<p class="p1">12/14/2018,260.47</p>
+<p class="p1">12/13/2018,265.37</p>
+<p class="p1">12/12/18,265.46</p>
+<p class="p1">12/11/18,264.13</p>
+<p class="p1">12/10/18,264.07</p>
+<p class="p1">12/7/18,263.57</p>
+<p class="p1">12/6/18,269.84</p>
+<p class="p1">12/4/18,270.25</p>
+<p class="p1">12/3/18,279.3</p>
+<p class="p1">11/30/2018,275.65</p>
+<p class="p1">11/29/2018,273.98</p>
+<p class="p1">11/28/2018,274.58</p>
+<p class="p1">11/27/2018,268.4</p>
+<p class="p1">11/26/2018,267.5</p>
+<p class="p1">11/23/2018,263.25</p>
+<p class="p1">11/21/2018,265.02</p>
+<p class="p1">11/20/2018,264.12</p>
+<p class="p1">11/19/2018,269.1</p>
+<p class="p1">11/16/2018,273.73</p>
+<p class="p1">11/15/2018,273.02</p>
+<p class="p1">11/14/2018,270.2</p>
+<p class="p1">11/13/2018,272.06</p>
+<p class="p1">11/12/18,272.57</p>
+<p class="p1">11/9/18,277.76</p>
+<p class="p1">11/8/18,280.5</p>
+<p class="p1">11/7/18,281.01</p>
+<p class="p1">11/6/18,275.12</p>
+<p class="p1">11/5/18,273.39</p>
+<p class="p1">11/2/18,271.89</p>
+<p class="p1">11/1/18,273.51</p>
+<p class="p1">10/31/2018,270.63</p>
+<p class="p1">10/30/2018,267.77</p>
+<p class="p1">10/29/2018,263.86</p>
+<p class="p1">10/26/2018,265.33</p>
+<p class="p1">10/25/2018,270.08</p>
+<p class="p1">10/24/2018,265.32</p>
+<p class="p1">10/23/2018,273.61</p>
+<p class="p1">10/22/2018,275.01</p>
+<p class="p1">10/19/2018,276.25</p>
+<p class="p1">10/18/2018,276.4</p>
+<p class="p1">10/17/2018,280.45</p>
+<p class="p1">10/16/2018,280.4</p>
+<p class="p1">10/15/2018,274.4</p>
+<p class="p1">10/12/18,275.95</p>
+<p class="p1">10/11/18,272.17</p>
+<p class="p1">10/10/18,278.3</p>
+<p class="p1">10/9/18,287.4</p>
+<p class="p1">10/8/18,287.82</p>
+<p class="p1">10/5/18,287.82</p>
+<p class="p1">10/4/18,289.44</p>
+<p class="p1">10/3/18,291.72</p>
+<p class="p1">10/2/18,291.56</p>
+<p class="p1">10/1/18,291.73</p>
+<p class="p1">09/28/2018,290.72</p>
+<p class="p1">09/27/2018,290.69</p>
+<p class="p1">09/26/2018,289.88</p>
+<p class="p1">09/25/2018,290.75</p>
+<p class="p1">09/24/2018,291.02</p>
+<p class="p1">09/21/2018,291.99</p>
+<p class="p1">09/20/2018,293.58</p>
+<p class="p1">09/19/2018,291.22</p>
+<p class="p1">09/18/2018,290.91</p>
+<p class="p1">09/17/2018,289.34</p>
+<p class="p1">09/14/2018,290.88</p>
+<p class="p1">09/13/2018,290.83</p>
+<p class="p1">9/12/18,289.12</p>
+<p class="p1">9/11/18,289.05</p>
+<p class="p1">9/10/18,288.1</p>
+<p class="p1">9/7/18,287.6</p>
+<p class="p1">9/6/18,288.16</p>
+<p class="p1">9/5/18,289.03</p>
+<p class="p1">9/4/18,289.81</p>
+<p class="p1">08/31/2018,290.31</p>
+<p class="p1">08/30/2018,290.3</p>
+<p class="p1">08/29/2018,291.48</p>
+<p class="p1">08/28/2018,289.92</p>
+<p class="p1">08/27/2018,289.78</p>
+<p class="p1">08/24/2018,287.51</p>
+<p class="p1">08/23/2018,285.79</p>
+<p class="p1">08/22/2018,286.17</p>
+<p class="p1">08/21/2018,286.34</p>
+<p class="p1">08/20/2018,285.67</p>
+<p class="p1">08/17/2018,285.06</p>
+<p class="p1">08/16/2018,284.06</p>
+<p class="p1">08/15/2018,281.78</p>
+<p class="p1">08/14/2018,283.9</p>
+<p class="p1">08/13/2018,282.1</p>
+<p class="p1">8/10/18,283.16</p>
+<p class="p1">8/9/18,285.07</p>
+<p class="p1">8/8/18,285.46</p>
+<p class="p1">8/7/18,285.58</p>
+<p class="p1">8/6/18,284.64</p>
+<p class="p1">8/3/18,283.6</p>
+<p class="p1">8/2/18,282.39</p>
+<p class="p1">8/1/18,280.86</p>
+<p class="p1">07/31/2018,281.33</p>
+<p class="p1">07/30/2018,279.95</p>
+<p class="p1">07/27/2018,281.42</p>
+<p class="p1">07/26/2018,283.34</p>
+<p class="p1">07/25/2018,284.01</p>
+<p class="p1">07/24/2018,281.61</p>
+<p class="p1">07/23/2018,280.2</p>
+<p class="p1">07/20/2018,279.68</p>
+<p class="p1">07/19/2018,280</p>
+<p class="p1">07/18/2018,281.06</p>
+<p class="p1">07/17/2018,280.47</p>
+<p class="p1">07/16/2018,279.34</p>
+<p class="p1">07/13/2018,279.59</p>
+<p class="p1">7/12/18,279.37</p>
+<p class="p1">7/11/18,276.86</p>
+<p class="p1">7/10/18,278.9</p>
+<p class="p1">7/9/18,277.9</p>
+<p class="p1">7/6/18,275.42</p>
+<p class="p1">7/5/18,273.11</p>
+<p class="p1">7/3/18,270.9</p>
+<p class="p1">7/2/18,271.86</p>
+<p class="p1">06/29/2018,271.28</p>
+<p class="p1">06/28/2018,270.89</p>
+<p class="p1">06/27/2018,269.35</p>
+<p class="p1">06/26/2018,271.6</p>
+<p class="p1">06/25/2018,271</p>
+<p class="p1">06/22/2018,274.74</p>
+<p class="p1">06/21/2018,274.24</p>
+<p class="p1">06/20/2018,275.97</p>
+<p class="p1">06/19/2018,275.5</p>
+<p class="p1">06/18/2018,276.56</p>
+<p class="p1">06/15/2018,277.13</p>
+<p class="p1">06/14/2018,278.73</p>
+<p class="p1">06/13/2018,278.03</p>
+<p class="p1">6/12/18,278.92</p>
+<p class="p1">6/11/18,278.56</p>
+<p class="p1">6/8/18,278.19</p>
+<p class="p1">6/7/18,277.37</p>
+<p class="p1">6/6/18,277.4</p>
+<p class="p1">6/5/18,275.1</p>
+<p class="p1">6/4/18,274.9</p>
+<p class="p1">6/1/18,273.6</p>
+<p class="p1">05/31/2018,270.94</p>
+<p class="p1">05/30/2018,272.61</p>
+<p class="p1">05/29/2018,269.02</p>
+<p class="p1">05/25/2018,272.15</p>
+<p class="p1">05/24/2018,272.8</p>
+<p class="p1">05/23/2018,273.36</p>
+<p class="p1">05/22/2018,272.61</p>
+<p class="p1">05/21/2018,273.37</p>
+<p class="p1">05/18/2018,271.33</p>
+<p class="p1">05/17/2018,272.01</p>
+<p class="p1">05/16/2018,272.24</p>
+<p class="p1">05/15/2018,271.1</p>
+<p class="p1">05/14/2018,272.98</p>
+<p class="p1">5/11/18,272.85</p>
+<p class="p1">5/10/18,272.02</p>
+<p class="p1">5/9/18,269.5</p>
+<p class="p1">5/8/18,266.92</p>
+<p class="p1">5/7/18,266.92</p>
+<p class="p1">5/4/18,266.02</p>
+<p class="p1">5/3/18,262.62</p>
+<p class="p1">5/2/18,263.2</p>
+<p class="p1">5/1/18,264.98</p>
+<p class="p1">04/30/2018,264.51</p>
+<p class="p1">04/27/2018,266.56</p>
+<p class="p1">04/26/2018,266.31</p>
+<p class="p1">04/25/2018,263.63</p>
+<p class="p1">04/24/2018,262.98</p>
+<p class="p1">04/23/2018,266.57</p>
+<p class="p1">04/20/2018,266.61</p>
+<p class="p1">04/19/2018,268.89</p>
+<p class="p1">04/18/2018,270.39</p>
+<p class="p1">04/17/2018,270.19</p>
+<p class="p1">04/16/2018,267.33</p>
+<p class="p1">04/13/2018,265.15</p>
+<p class="p1">4/12/18,265.93</p>
+<p class="p1">4/11/18,263.76</p>
+<p class="p1">4/10/18,265.15</p>
+<p class="p1">4/9/18,261</p>
+<p class="p1">4/6/18,259.72</p>
+<p class="p1">4/5/18,265.64</p>
+<p class="p1">4/4/18,263.56</p>
+<p class="p1">4/3/18,260.77</p>
+<p class="p1">4/2/18,257.47</p>
+<p class="p1">03/29/2018,263.15</p>
+<p class="p1">03/28/2018,259.83</p>
+<p class="p1">03/27/2018,260.6</p>
+<p class="p1">03/26/2018,265.11</p>
+<p class="p1">03/23/2018,258.05</p>
+<p class="p1">03/22/2018,263.67</p>
+<p class="p1">03/21/2018,270.43</p>
+<p class="p1">03/20/2018,270.95</p>
+<p class="p1">03/19/2018,270.49</p>
+<p class="p1">03/16/2018,274.2</p>
+<p class="p1">03/15/2018,275</p>
+<p class="p1">03/14/2018,275.3</p>
+<p class="p1">03/13/2018,276.72</p>
+<p class="p1">3/12/18,278.52</p>
+<p class="p1">3/9/18,278.87</p>
+<p class="p1">3/8/18,274.1</p>
+<p class="p1">3/7/18,272.78</p>
+<p class="p1">3/6/18,272.88</p>
+<p class="p1">3/5/18,272.19</p>
+<p class="p1">3/2/18,269.08</p>
+<p class="p1">3/1/18,267.7</p>
+<p class="p1">02/28/2018,271.65</p>
+<p class="p1">02/27/2018,274.43</p>
+<p class="p1">02/26/2018,277.9</p>
+<p class="p1">02/23/2018,274.71</p>
+<p class="p1">02/22/2018,270.4</p>
+<p class="p1">02/21/2018,270.05</p>
+<p class="p1">02/20/2018,271.4</p>
+<p class="p1">02/16/2018,273.11</p>
+<p class="p1">02/15/2018,273.03</p>
+<p class="p1">02/14/2018,269.59</p>
+<p class="p1">02/13/2018,266</p>
+<p class="p1">2/12/18,265.34</p>
+<p class="p1">2/9/18,261.5</p>
+<p class="p1">2/8/18,257.63</p>
+<p class="p1">2/7/18,267.67</p>
+<p class="p1">2/6/18,269.13</p>
+<p class="p1">2/5/18,263.93</p>
+<p class="p1">2/2/18,275.45</p>
+<p class="p1">2/1/18,281.58</p>
+<p class="p1">01/31/2018,281.9</p>
+<p class="p1">01/30/2018,281.76</p>
+<p class="p1">01/29/2018,284.68</p>
+<p class="p1">01/26/2018,286.58</p>
+<p class="p1">01/25/2018,283.3</p>
+<p class="p1">01/24/2018,283.18</p>
+<p class="p1">01/23/2018,283.29</p>
+<p class="p1">01/22/2018,282.69</p>
+<p class="p1">01/19/2018,280.41</p>
+<p class="p1">01/18/2018,279.14</p>
+<p class="p1">01/17/2018,279.61</p>
+<p class="p1">01/16/2018,276.97</p>
+<p class="p1">1/12/18,277.92</p>
+<p class="p1">1/11/18,276.12</p>
+<p class="p1">1/10/18,274.12</p>
+<p class="p1">1/9/18,274.54</p>
+<p class="p1">1/8/18,273.92</p>
+<p class="p1">1/5/18,273.42</p>
+<p class="p1">1/4/18,271.61</p>
+<p class="p1">1/3/18,270.47</p>
+<p class="p1">1/2/18,268.77</p>
+<p class="p1">12/29/2017,266.86</p>
+<p class="p1">12/28/2017,267.87</p>
+<p class="p1">12/27/2017,267.32</p>
+<p class="p1">12/26/2017,267.19</p>
+<p class="p1">12/22/2017,267.51</p>
+<p class="p1">12/21/2017,267.58</p>
+<p class="p1">12/20/2017,267.03</p>
+<p class="p1">12/19/2017,267.17</p>
+<p class="p1">12/18/2017,268.2</p>
+<p class="p1">12/15/2017,266.51</p>
+<p class="p1">12/14/2017,265.66</p>
+<p class="p1">12/13/2017,266.75</p>
+<p class="p1">12/12/17,266.78</p>
+<p class="p1">12/11/17,266.31</p>
+<p class="p1">12/8/17,265.51</p>
+<p class="p1">12/7/17,264.07</p>
+<p class="p1">12/6/17,263.24</p>
+<p class="p1">12/5/17,263.19</p>
+<p class="p1">12/4/17,264.14</p>
+<p class="p1">12/1/17,264.46</p>
+<p class="p1">11/30/2017,265.01</p>
+<p class="p1">11/29/2017,262.71</p>
+<p class="p1">11/28/2017,262.87</p>
+<p class="p1">11/27/2017,260.23</p>
+<p class="p1">11/24/2017,260.36</p>
+<p class="p1">11/22/2017,259.76</p>
+<p class="p1">11/21/2017,259.99</p>
+<p class="p1">11/20/2017,258.3</p>
+<p class="p1">11/17/2017,257.86</p>
+<p class="p1">11/16/2017,258.62</p>
+<p class="p1">11/15/2017,256.44</p>
+<p class="p1">11/14/2017,257.73</p>
+<p class="p1">11/13/2017,258.33</p>
+<p class="p1">11/10/17,258.09</p>
+<p class="p1">11/9/17,258.17</p>
+<p class="p1">11/8/17,259.11</p>
+<p class="p1">11/7/17,258.67</p>
+<p class="p1">11/6/17,258.85</p>
+<p class="p1">11/3/17,258.45</p>
+<p class="p1">11/2/17,257.59</p>
+<p class="p1">11/1/17,257.49</p>
+<p class="p1">10/31/2017,257.15</p>
+<p class="p1">10/30/2017,256.75</p>
+<p class="p1">10/27/2017,257.71</p>
+<p class="p1">10/26/2017,255.62</p>
+<p class="p1">10/25/2017,255.29</p>
+<p class="p1">10/24/2017,256.56</p>
+<p class="p1">10/23/2017,256.11</p>
+<p class="p1">10/20/2017,257.11</p>
+<p class="p1">10/19/2017,255.79</p>
+<p class="p1">10/18/2017,255.72</p>
+<p class="p1">10/17/2017,255.47</p>
+<p class="p1">10/16/2017,255.29</p>
+<p class="p1">10/13/2017,254.95</p>
+<p class="p1">10/12/17,254.64</p>
+<p class="p1">10/11/17,255.02</p>
+<p class="p1">10/10/17,254.62</p>
+<p class="p1">10/9/17,253.95</p>
+<p class="p1">10/6/17,254.37</p>
+<p class="p1">10/5/17,254.66</p>
+<p class="p1">10/4/17,253.16</p>
+<p class="p1">10/3/17,252.86</p>
+<p class="p1">10/2/17,252.32</p>
+<p class="p1">09/29/2017,251.23</p>
+<p class="p1">09/28/2017,250.35</p>
+<p class="p1">09/27/2017,250.05</p>
+<p class="p1">09/26/2017,249.08</p>
+<p class="p1">09/25/2017,248.93</p>
+<p class="p1">09/22/2017,249.44</p>
+<p class="p1">09/21/2017,249.39</p>
+<p class="p1">09/20/2017,250.06</p>
+<p class="p1">09/19/2017,249.97</p>
+<p class="p1">09/18/2017,249.72</p>
+<p class="p1">09/15/2017,249.19</p>
+<p class="p1">09/14/2017,250.09</p>
+<p class="p1">09/13/2017,250.17</p>
+<p class="p1">9/12/17,250.05</p>
+<p class="p1">9/11/17,249.21</p>
+<p class="p1">9/8/17,246.58</p>
+<p class="p1">9/7/17,246.87</p>
+<p class="p1">9/6/17,246.9</p>
+<p class="p1">9/5/17,246.06</p>
+<p class="p1">9/1/17,247.84</p>
+<p class="p1">08/31/2017,247.49</p>
+<p class="p1">08/30/2017,246.01</p>
+<p class="p1">08/29/2017,244.85</p>
+<p class="p1">08/28/2017,244.57</p>
+<p class="p1">08/25/2017,244.56</p>
+<p class="p1">08/24/2017,243.99</p>
+<p class="p1">08/23/2017,244.56</p>
+<p class="p1">08/22/2017,245.44</p>
+<p class="p1">08/21/2017,242.9</p>
+<p class="p1">08/18/2017,242.71</p>
+<p class="p1">08/17/2017,243.09</p>
+<p class="p1">08/16/2017,246.94</p>
+<p class="p1">08/15/2017,246.51</p>
+<p class="p1">08/14/2017,246.54</p>
+<p class="p1">8/11/17,244.12</p>
+<p class="p1">8/10/17,243.76</p>
+<p class="p1">8/9/17,247.25</p>
+<p class="p1">8/8/17,247.26</p>
+<p class="p1">8/7/17,247.87</p>
+<p class="p1">8/4/17,247.41</p>
+<p class="p1">8/3/17,246.96</p>
+<p class="p1">8/2/17,247.44</p>
+<p class="p1">8/1/17,247.32</p>
+<p class="p1">07/31/2017,246.77</p>
+<p class="p1">07/28/2017,246.91</p>
+<p class="p1">07/27/2017,247.2</p>
+<p class="p1">07/26/2017,247.43</p>
+<p class="p1">07/25/2017,247.42</p>
+<p class="p1">07/24/2017,246.82</p>
+<p class="p1">07/21/2017,246.88</p>
+<p class="p1">07/20/2017,247.1</p>
+<p class="p1">07/19/2017,246.99</p>
+<p class="p1">07/18/2017,245.66</p>
+<p class="p1">07/17/2017,245.53</p>
+<p class="p1">07/14/2017,245.56</p>
+<p class="p1">07/13/2017,244.42</p>
+<p class="p1">7/12/17,244.01</p>
+<p class="p1">7/11/17,242.19</p>
+<p class="p1">7/10/17,242.37</p>
+<p class="p1">7/7/17,242.11</p>
+<p class="p1">7/6/17,240.55</p>
+<p class="p1">7/5/17,242.77</p>
+<p class="p1">7/3/17,242.21</p>
+<p class="p1">06/30/2017,241.8</p>
+<p class="p1">06/29/2017,241.35</p>
+<p class="p1">06/28/2017,243.49</p>
+<p class="p1">06/27/2017,241.33</p>
+<p class="p1">06/26/2017,243.29</p>
+<p class="p1">06/23/2017,243.13</p>
+<p class="p1">06/22/2017,242.84</p>
+<p class="p1">06/21/2017,242.95</p>
+<p class="p1">06/20/2017,243.01</p>
+<p class="p1">06/19/2017,244.66</p>
+<p class="p1">06/16/2017,242.64</p>
+<p class="p1">06/15/2017,243.77</p>
+<p class="p1">06/14/2017,244.24</p>
+<p class="p1">06/13/2017,244.55</p>
+<p class="p1">6/12/17,243.36</p>
+<p class="p1">6/9/17,243.41</p>
+<p class="p1">6/8/17,243.78</p>
+<p class="p1">6/7/17,243.66</p>
+<p class="p1">6/6/17,243.21</p>
+<p class="p1">6/5/17,243.99</p>
+<p class="p1">6/2/17,244.17</p>
+<p class="p1">6/1/17,243.36</p>
+<p class="p1">05/31/2017,241.44</p>
+<p class="p1">05/30/2017,241.5</p>
+<p class="p1">05/26/2017,241.71</p>
+<p class="p1">05/25/2017,241.76</p>
+<p class="p1">05/24/2017,240.61</p>
+<p class="p1">05/23/2017,240.05</p>
+<p class="p1">05/22/2017,239.52</p>
+<p class="p1">05/19/2017,238.31</p>
+<p class="p1">05/18/2017,236.77</p>
+<p class="p1">05/17/2017,235.82</p>
+<p class="p1">05/16/2017,240.08</p>
+<p class="p1">05/15/2017,240.3</p>
+<p class="p1">5/12/17,238.98</p>
+<p class="p1">5/11/17,239.38</p>
+<p class="p1">5/10/17,239.87</p>
+<p class="p1">5/9/17,239.44</p>
+<p class="p1">5/8/17,239.66</p>
+<p class="p1">5/5/17,239.7</p>
+<p class="p1">5/4/17,238.76</p>
+<p class="p1">5/3/17,238.48</p>
+<p class="p1">5/2/17,238.77</p>
+<p class="p1">5/1/17,238.68</p>
+<p class="p1">04/28/2017,238.08</p>
+<p class="p1">04/27/2017,238.6</p>
+<p class="p1">04/26/2017,238.4</p>
+<p class="p1">04/25/2017,238.55</p>
+<p class="p1">04/24/2017,237.17</p>
+<p class="p1">04/21/2017,234.59</p>
+<p class="p1">04/20/2017,235.34</p>
+<p class="p1">04/19/2017,233.44</p>
+<p class="p1">04/18/2017,233.87</p>
+<p class="p1">04/17/2017,234.57</p>
+<p class="p1">04/13/2017,232.51</p>
+<p class="p1">4/12/17,234.03</p>
+<p class="p1">4/11/17,235.06</p>
+<p class="p1">4/10/17,235.34</p>
+<p class="p1">4/7/17,235.2</p>
+<p class="p1">4/6/17,235.44</p>
+<p class="p1">4/5/17,234.78</p>
+<p class="p1">4/4/17,235.48</p>
+<p class="p1">4/3/17,235.33</p>
+<p class="p1">03/31/2017,235.74</p>
+<p class="p1">03/30/2017,236.29</p>
+<p class="p1">03/29/2017,235.54</p>
+<p class="p1">03/28/2017,235.32</p>
+<p class="p1">03/27/2017,233.62</p>
+<p class="p1">03/24/2017,233.86</p>
+<p class="p1">03/23/2017,234.03</p>
+<p class="p1">03/22/2017,234.28</p>
+<p class="p1">03/21/2017,233.73</p>
+<p class="p1">03/20/2017,236.77</p>
+<p class="p1">03/17/2017,237.03</p>
+<p class="p1">03/16/2017,238.48</p>
+<p class="p1">03/15/2017,238.95</p>
+<p class="p1">03/14/2017,236.9</p>
+<p class="p1">03/13/2017,237.81</p>
+<p class="p1">3/10/17,237.69</p>
+<p class="p1">3/9/17,236.86</p>
+<p class="p1">3/8/17,236.56</p>
+<p class="p1">3/7/17,237</p>
+<p class="p1">3/6/17,237.71</p>
+<p class="p1">3/3/17,238.42</p>
+<p class="p1">3/2/17,238.27</p>
+<p class="p1">3/1/17,239.78</p>
+<p class="p1">02/28/2017,236.47</p>
+<p class="p1">02/27/2017,237.11</p>
+<p class="p1">02/24/2017,236.74</p>
+<p class="p1">02/23/2017,236.44</p>
+<p class="p1">02/22/2017,236.28</p>
+<p class="p1">02/21/2017,236.49</p>
+<p class="p1">02/17/2017,235.09</p>
+<p class="p1">02/16/2017,234.72</p>
+<p class="p1">02/15/2017,234.92</p>
+<p class="p1">02/14/2017,233.7</p>
+<p class="p1">02/13/2017,232.77</p>
+<p class="p1">2/10/17,231.51</p>
+<p class="p1">2/9/17,230.6</p>
+<p class="p1">2/8/17,229.24</p>
+<p class="p1">2/7/17,228.94</p>
+<p class="p1">2/6/17,228.93</p>
+<p class="p1">2/3/17,229.34</p>
+<p class="p1">2/2/17,227.77</p>
+<p class="p1">2/1/17,227.62</p>
+<p class="p1">01/31/2017,227.53</p>
+<p class="p1">01/30/2017,227.55</p>
+<p class="p1">01/27/2017,228.97</p>
+<p class="p1">01/26/2017,229.33</p>
+<p class="p1">01/25/2017,229.57</p>
+<p class="p1">01/24/2017,227.6</p>
+<p class="p1">01/23/2017,226.15</p>
+<p class="p1">01/20/2017,226.74</p>
+<p class="p1">01/19/2017,225.91</p>
+<p class="p1">01/18/2017,226.75</p>
+<p class="p1">01/17/2017,226.25</p>
+<p class="p1">01/13/2017,227.05</p>
+<p class="p1">1/12/17,226.53</p>
+<p class="p1">1/11/17,227.1</p>
+<p class="p1">1/10/17,226.46</p>
+<p class="p1">1/9/17,226.46</p>
+<p class="p1">1/6/17,227.21</p>
+<p class="p1">1/5/17,226.4</p>
+<p class="p1">1/4/17,226.58</p>
+<p class="p1">1/3/17,225.24</p>
+<p class="p1">12/30/2016,223.53</p>
+<p class="p1">12/29/2016,224.35</p>
+<p class="p1">12/28/2016,224.4</p>
+<p class="p1">12/27/2016,226.27</p>
+<p class="p1">12/23/2016,225.71</p>
+<p class="p1">12/22/2016,225.38</p>
+<p class="p1">12/21/2016,225.77</p>
+<p class="p1">12/20/2016,226.4</p>
+<p class="p1">12/19/2016,225.53</p>
+<p class="p1">12/16/2016,225.04</p>
+<p class="p1">12/15/2016,226.81</p>
+<p class="p1">12/14/2016,225.88</p>
+<p class="p1">12/13/2016,227.76</p>
+<p class="p1">12/12/16,226.25</p>
+<p class="p1">12/9/16,226.51</p>
+<p class="p1">12/8/16,225.15</p>
+<p class="p1">12/7/16,224.6</p>
+<p class="p1">12/6/16,221.7</p>
+<p class="p1">12/5/16,221</p>
+<p class="p1">12/2/16,219.68</p>
+<p class="p1">12/1/16,219.57</p>
+<p class="p1">11/30/2016,220.38</p>
+<p class="p1">11/29/2016,220.91</p>
+<p class="p1">11/28/2016,220.48</p>
+<p class="p1">11/25/2016,221.52</p>
+<p class="p1">11/23/2016,220.7</p>
+<p class="p1">11/22/2016,220.58</p>
+<p class="p1">11/21/2016,220.15</p>
+<p class="p1">11/18/2016,218.5</p>
+<p class="p1">11/17/2016,218.99</p>
+<p class="p1">11/16/2016,217.87</p>
+<p class="p1">11/15/2016,218.28</p>
+<p class="p1">11/14/2016,216.59</p>
+<p class="p1">11/11/16,216.42</p>
+<p class="p1">11/10/16,216.92</p>
+<p class="p1">11/9/16,216.38</p>
+<p class="p1">11/8/16,214.11</p>
+<p class="p1">11/7/16,213.15</p>
+<p class="p1">11/4/16,208.55</p>
+<p class="p1">11/3/16,208.78</p>
+<p class="p1">11/2/16,209.74</p>
+<p class="p1">11/1/16,211.01</p>
+<p class="p1">10/31/2016,212.55</p>
+<p class="p1">10/28/2016,212.54</p>
+<p class="p1">10/27/2016,213.17</p>
+<p class="p1">10/26/2016,213.74</p>
+<p class="p1">10/25/2016,214.17</p>
+<p class="p1">10/24/2016,214.89</p>
+<p class="p1">10/21/2016,213.98</p>
+<p class="p1">10/20/2016,213.88</p>
+<p class="p1">10/19/2016,214.28</p>
+<p class="p1">10/18/2016,213.71</p>
+<p class="p1">10/17/2016,212.38</p>
+<p class="p1">10/14/2016,213.12</p>
+<p class="p1">10/13/2016,213.01</p>
+<p class="p1">10/12/16,213.71</p>
+<p class="p1">10/11/16,213.43</p>
+<p class="p1">10/10/16,216.16</p>
+<p class="p1">10/7/16,215.04</p>
+<p class="p1">10/6/16,215.78</p>
+<p class="p1">10/5/16,215.63</p>
+<p class="p1">10/4/16,214.68</p>
+<p class="p1">10/3/16,215.78</p>
+<p class="p1">09/30/2016,216.3</p>
+<p class="p1">09/29/2016,214.68</p>
+<p class="p1">09/28/2016,216.64</p>
+<p class="p1">09/27/2016,215.57</p>
+<p class="p1">09/26/2016,214.24</p>
+<p class="p1">09/23/2016,215.99</p>
+<p class="p1">09/22/2016,217.18</p>
+<p class="p1">09/21/2016,215.82</p>
+<p class="p1">09/20/2016,213.42</p>
+<p class="p1">09/19/2016,213.41</p>
+<p class="p1">09/16/2016,213.37</p>
+<p class="p1">09/15/2016,215.28</p>
+<p class="p1">09/14/2016,213.15</p>
+<p class="p1">09/13/2016,213.23</p>
+<p class="p1">9/12/16,216.34</p>
+<p class="p1">9/9/16,213.28</p>
+<p class="p1">9/8/16,218.51</p>
+<p class="p1">9/7/16,219.01</p>
+<p class="p1">9/6/16,219.03</p>
+<p class="p1">9/2/16,218.37</p>
+<p class="p1">9/1/16,217.39</p>
+<p class="p1">08/31/2016,217.38</p>
+<p class="p1">08/30/2016,218</p>
+<p class="p1">08/29/2016,218.36</p>
+<p class="p1">08/26/2016,217.29</p>
+<p class="p1">08/25/2016,217.7</p>
+<p class="p1">08/24/2016,217.85</p>
+<p class="p1">08/23/2016,218.97</p>
+<p class="p1">08/22/2016,218.53</p>
+<p class="p1">08/19/2016,218.54</p>
+<p class="p1">08/18/2016,218.86</p>
+<p class="p1">08/17/2016,218.37</p>
+<p class="p1">08/16/2016,217.96</p>
+<p class="p1">08/15/2016,219.09</p>
+<p class="p1">8/12/16,218.46</p>
+<p class="p1">8/11/16,218.65</p>
+<p class="p1">8/10/16,217.64</p>
+<p class="p1">8/9/16,218.18</p>
+<p class="p1">8/8/16,218.05</p>
+<p class="p1">8/5/16,218.18</p>
+<p class="p1">8/4/16,216.41</p>
+<p class="p1">8/3/16,216.18</p>
+<p class="p1">8/2/16,215.55</p>
+<p class="p1">8/1/16,216.94</p>
+<p class="p1">07/29/2016,217.12</p>
+<p class="p1">07/28/2016,216.77</p>
+<p class="p1">07/27/2016,216.52</p>
+<p class="p1">07/26/2016,216.75</p>
+<p class="p1">07/25/2016,216.65</p>
+<p class="p1">07/22/2016,217.24</p>
+<p class="p1">07/21/2016,216.26</p>
+<p class="p1">07/20/2016,217.09</p>
+<p class="p1">07/19/2016,216.19</p>
+<p class="p1">07/18/2016,216.41</p>
+<p class="p1">07/15/2016,215.83</p>
+<p class="p1">07/14/2016,216.12</p>
+<p class="p1">07/13/2016,214.92</p>
+<p class="p1">7/12/16,214.95</p>
+<p class="p1">7/11/16,213.4</p>
+<p class="p1">7/8/16,212.65</p>
+<p class="p1">7/7/16,209.53</p>
+<p class="p1">7/6/16,209.66</p>
+<p class="p1">7/5/16,208.41</p>
+<p class="p1">7/1/16,209.92</p>
+<p class="p1">06/30/2016,209.47</p>
+<p class="p1">06/29/2016,206.66</p>
+<p class="p1">06/28/2016,203.2</p>
+<p class="p1">06/27/2016,199.6</p>
+<p class="p1">06/24/2016,203.13</p>
+<p class="p1">06/23/2016,210.81</p>
+<p class="p1">06/22/2016,208.1</p>
+<p class="p1">06/21/2016,208.44</p>
+<p class="p1">06/20/2016,207.85</p>
+<p class="p1">06/17/2016,206.52</p>
+<p class="p1">06/16/2016,208.37</p>
+<p class="p1">06/15/2016,207.75</p>
+<p class="p1">06/14/2016,208.04</p>
+<p class="p1">06/13/2016,208.45</p>
+<p class="p1">6/10/16,210.07</p>
+<p class="p1">6/9/16,212.08</p>
+<p class="p1">6/8/16,212.37</p>
+<p class="p1">6/7/16,211.68</p>
+<p class="p1">6/6/16,211.35</p>
+<p class="p1">6/3/16,210.28</p>
+<p class="p1">6/2/16,210.91</p>
+<p class="p1">6/1/16,210.27</p>
+<p class="p1">05/31/2016,209.84</p>
+<p class="p1">05/27/2016,210.24</p>
+<p class="p1">05/26/2016,209.34</p>
+<p class="p1">05/25/2016,209.28</p>
+<p class="p1">05/24/2016,207.87</p>
+<p class="p1">05/23/2016,205.21</p>
+<p class="p1">05/20/2016,205.49</p>
+<p class="p1">05/19/2016,204.2</p>
+<p class="p1">05/18/2016,204.91</p>
+<p class="p1">05/17/2016,204.85</p>
+<p class="p1">05/16/2016,206.78</p>
+<p class="p1">05/13/2016,204.76</p>
+<p class="p1">5/12/16,206.56</p>
+<p class="p1">5/11/16,206.5</p>
+<p class="p1">5/10/16,208.45</p>
+<p class="p1">5/9/16,205.89</p>
+<p class="p1">5/6/16,205.72</p>
+<p class="p1">5/5/16,204.97</p>
+<p class="p1">5/4/16,205.01</p>
+<p class="p1">5/3/16,206.16</p>
+<p class="p1">5/2/16,207.97</p>
+<p class="p1">04/29/2016,206.33</p>
+<p class="p1">04/28/2016,207.45</p>
+<p class="p1">04/27/2016,209.35</p>
+<p class="p1">04/26/2016,208.92</p>
+<p class="p1">04/25/2016,208.61</p>
+<p class="p1">04/22/2016,208.97</p>
+<p class="p1">04/21/2016,208.97</p>
+<p class="p1">04/20/2016,210.1</p>
+<p class="p1">04/19/2016,209.9</p>
+<p class="p1">04/18/2016,209.24</p>
+<p class="p1">04/15/2016,207.78</p>
+<p class="p1">04/14/2016,208.01</p>
+<p class="p1">04/13/2016,208</p>
+<p class="p1">4/12/16,205.92</p>
+<p class="p1">4/11/16,204.02</p>
+<p class="p1">4/8/16,204.5</p>
+<p class="p1">4/7/16,203.95</p>
+<p class="p1">4/6/16,206.42</p>
+<p class="p1">4/5/16,204.19</p>
+<p class="p1">4/4/16,206.25</p>
+<p class="p1">4/1/16,206.92</p>
+<p class="p1">03/31/2016,205.52</p>
+<p class="p1">03/30/2016,206.02</p>
+<p class="p1">03/29/2016,205.12</p>
+<p class="p1">03/28/2016,203.24</p>
+<p class="p1">03/24/2016,203.12</p>
+<p class="p1">03/23/2016,203.21</p>
+<p class="p1">03/22/2016,204.56</p>
+<p class="p1">03/21/2016,204.67</p>
+<p class="p1">03/18/2016,204.38</p>
+<p class="p1">03/17/2016,204.63</p>
+<p class="p1">03/16/2016,203.34</p>
+<p class="p1">03/15/2016,202.17</p>
+<p class="p1">03/14/2016,202.5</p>
+<p class="p1">3/11/16,202.76</p>
+<p class="p1">3/10/16,199.54</p>
+<p class="p1">3/9/16,199.38</p>
+<p class="p1">3/8/16,198.4</p>
+<p class="p1">3/7/16,200.59</p>
+<p class="p1">3/4/16,200.43</p>
+<p class="p1">3/3/16,199.78</p>
+<p class="p1">3/2/16,199</p>
+<p class="p1">3/1/16,198.11</p>
+<p class="p1">02/29/2016,193.56</p>
+<p class="p1">02/26/2016,195.09</p>
+<p class="p1">02/25/2016,195.54</p>
+<p class="p1">02/24/2016,193.2</p>
+<p class="p1">02/23/2016,192.32</p>
+<p class="p1">02/22/2016,194.78</p>
+<p class="p1">02/19/2016,192</p>
+<p class="p1">02/18/2016,192.09</p>
+<p class="p1">02/17/2016,192.88</p>
+<p class="p1">02/16/2016,189.78</p>
+<p class="p1">2/12/16,186.63</p>
+<p class="p1">2/11/16,182.86</p>
+<p class="p1">2/10/16,185.27</p>
+<p class="p1">2/9/16,185.43</p>
+<p class="p1">2/8/16,185.42</p>
+<p class="p1">2/5/16,187.95</p>
+<p class="p1">2/4/16,191.6</p>
+<p class="p1">2/3/16,191.3</p>
+<p class="p1">2/2/16,190.16</p>
+<p class="p1">2/1/16,193.65</p>
+<p class="p1">01/29/2016,193.72</p>
+<p class="p1">01/28/2016,189.11</p>
+<p class="p1">01/27/2016,188.13</p>
+<p class="p1">01/26/2016,190.2</p>
+<p class="p1">01/25/2016,187.64</p>
+<p class="p1">01/22/2016,190.52</p>
+<p class="p1">01/21/2016,186.69</p>
+<p class="p1">01/20/2016,185.65</p>
+<p class="p1">01/19/2016,188.06</p>
+<p class="p1">01/15/2016,187.81</p>
+<p class="p1">01/14/2016,191.93</p>
+<p class="p1">01/13/2016,188.83</p>
+<p class="p1">1/12/16,193.66</p>
+<p class="p1">1/11/16,192.11</p>
+<p class="p1">1/8/16,191.92</p>
+<p class="p1">1/7/16,194.05</p>
+<p class="p1">1/6/16,198.82</p>
+<p class="p1">1/5/16,201.36</p>
+<p class="p1">1/4/16,201.02</p>
+<p class="p1">12/31/2015,203.87</p>
+<p class="p1">12/30/2015,205.93</p>
+<p class="p1">12/29/2015,207.4</p>
+<p class="p1">12/28/2015,205.21</p>
+<p class="p1">12/24/2015,205.68</p>
+<p class="p1">12/23/2015,206.02</p>
+<p class="p1">12/22/2015,203.5</p>
+<p class="p1">12/21/2015,201.67</p>
+<p class="p1">12/18/2015,200.02</p>
+<p class="p1">12/17/2015,204.86</p>
+<p class="p1">12/16/2015,208.03</p>
+<p class="p1">12/15/2015,205.03</p>
+<p class="p1">12/14/2015,202.9</p>
+<p class="p1">12/11/15,201.88</p>
+<p class="p1">12/10/15,205.87</p>
+<p class="p1">12/9/15,205.34</p>
+<p class="p1">12/8/15,206.95</p>
+<p class="p1">12/7/15,208.35</p>
+<p class="p1">12/4/15,209.62</p>
+<p class="p1">12/3/15,205.61</p>
+<p class="p1">12/2/15,208.53</p>
+<p class="p1">12/1/15,210.68</p>
+<p class="p1">11/30/2015,208.69</p>
+<p class="p1">11/27/2015,209.56</p>
+<p class="p1">11/25/2015,209.32</p>
+<p class="p1">11/24/2015,209.35</p>
+<p class="p1">11/23/2015,209.07</p>
+<p class="p1">11/20/2015,209.31</p>
+<p class="p1">11/19/2015,208.55</p>
+<p class="p1">11/18/2015,208.73</p>
+<p class="p1">11/17/2015,205.47</p>
+<p class="p1">11/16/2015,205.62</p>
+<p class="p1">11/13/2015,202.54</p>
+<p class="p1">11/12/15,204.84</p>
+<p class="p1">11/11/15,207.74</p>
+<p class="p1">11/10/15,208.56</p>
+<p class="p1">11/9/15,208.08</p>
+<p class="p1">11/6/15,210.04</p>
+<p class="p1">11/5/15,210.15</p>
+<p class="p1">11/4/15,210.36</p>
+<p class="p1">11/3/15,211</p>
+<p class="p1">11/2/15,210.39</p>
+<p class="p1">10/30/2015,207.93</p>
+<p class="p1">10/29/2015,208.83</p>
+<p class="p1">10/28/2015,208.95</p>
+<p class="p1">10/27/2015,206.6</p>
+<p class="p1">10/26/2015,207</p>
+<p class="p1">10/23/2015,207.51</p>
+<p class="p1">10/22/2015,205.26</p>
+<p class="p1">10/21/2015,201.85</p>
+<p class="p1">10/20/2015,203.11</p>
+<p class="p1">10/19/2015,203.37</p>
+<p class="p1">10/16/2015,203.27</p>
+<p class="p1">10/15/2015,202.35</p>
+<p class="p1">10/14/2015,199.29</p>
+<p class="p1">10/13/2015,200.25</p>
+<p class="p1">10/12/15,201.52</p>
+<p class="p1">10/9/15,201.33</p>
+<p class="p1">10/8/15,201.21</p>
+<p class="p1">10/7/15,199.41</p>
+<p class="p1">10/6/15,197.79</p>
+<p class="p1">10/5/15,198.47</p>
+<p class="p1">10/2/15,195</p>
+<p class="p1">10/1/15,192.13</p>
+<p class="p1">09/30/2015,191.63</p>
+<p class="p1">09/29/2015,188.12</p>
+<p class="p1">09/28/2015,188.01</p>
+<p class="p1">09/25/2015,192.85</p>
+<p class="p1">09/24/2015,192.9</p>
+<p class="p1">09/23/2015,193.6</p>
+<p class="p1">09/22/2015,193.91</p>
+<p class="p1">09/21/2015,196.46</p>
+<p class="p1">09/18/2015,195.45</p>
+<p class="p1">09/17/2015,199.73</p>
+<p class="p1">09/16/2015,200.18</p>
+<p class="p1">09/15/2015,198.46</p>
+<p class="p1">09/14/2015,196.01</p>
+<p class="p1">9/11/15,196.74</p>
+<p class="p1">9/10/15,195.85</p>
+<p class="p1">9/9/15,194.79</p>
+<p class="p1">9/8/15,197.43</p>
+<p class="p1">9/4/15,192.59</p>
+<p class="p1">9/3/15,195.55</p>
+<p class="p1">9/2/15,195.41</p>
+<p class="p1">9/1/15,191.77</p>
+<p class="p1">08/31/2015,197.67</p>
+<p class="p1">08/28/2015,199.28</p>
+<p class="p1">08/27/2015,199.27</p>
+<p class="p1">08/26/2015,194.46</p>
+<p class="p1">08/25/2015,187.27</p>
+<p class="p1">08/24/2015,189.5</p>
+<p class="p1">08/21/2015,197.83</p>
+<p class="p1">08/20/2015,203.97</p>
+<p class="p1">08/19/2015,208.32</p>
+<p class="p1">08/18/2015,209.98</p>
+<p class="p1">08/17/2015,210.59</p>
+<p class="p1">08/14/2015,209.42</p>
+<p class="p1">08/13/2015,208.66</p>
+<p class="p1">8/12/15,208.92</p>
+<p class="p1">8/11/15,208.67</p>
+<p class="p1">8/10/15,210.57</p>
+<p class="p1">8/7/15,207.95</p>
+<p class="p1">8/6/15,208.35</p>
+<p class="p1">8/5/15,210.07</p>
+<p class="p1">8/4/15,209.38</p>
+<p class="p1">8/3/15,209.79</p>
+<p class="p1">07/31/2015,210.5</p>
+<p class="p1">07/30/2015,210.82</p>
+<p class="p1">07/29/2015,210.77</p>
+<p class="p1">07/28/2015,209.33</p>
+<p class="p1">07/27/2015,206.79</p>
+<p class="p1">07/24/2015,208</p>
+<p class="p1">07/23/2015,210.18</p>
+<p class="p1">07/22/2015,211.37</p>
+<p class="p1">07/21/2015,211.75</p>
+<p class="p1">07/20/2015,212.59</p>
+<p class="p1">07/17/2015,212.48</p>
+<p class="p1">07/16/2015,212.3</p>
+<p class="p1">07/15/2015,210.61</p>
+<p class="p1">07/14/2015,210.68</p>
+<p class="p1">07/13/2015,209.77</p>
+<p class="p1">7/10/15,207.48</p>
+<p class="p1">7/9/15,204.9</p>
+<p class="p1">7/8/15,204.53</p>
+<p class="p1">7/7/15,208.02</p>
+<p class="p1">7/6/15,206.72</p>
+<p class="p1">7/2/15,207.31</p>
+<p class="p1">7/1/15,207.5</p>
+<p class="p1">06/30/2015,205.85</p>
+<p class="p1">06/29/2015,205.42</p>
+<p class="p1">06/26/2015,209.82</p>
+<p class="p1">06/25/2015,209.86</p>
+<p class="p1">06/24/2015,210.5</p>
+<p class="p1">06/23/2015,212.04</p>
+<p class="p1">06/22/2015,211.89</p>
+<p class="p1">06/19/2015,210.81</p>
+<p class="p1">06/18/2015,212.78</p>
+<p class="p1">06/17/2015,210.59</p>
+<p class="p1">06/16/2015,210.25</p>
+<p class="p1">06/15/2015,209.11</p>
+<p class="p1">6/12/15,210.01</p>
+<p class="p1">6/11/15,211.63</p>
+<p class="p1">6/10/15,210.95</p>
+<p class="p1">6/9/15,208.45</p>
+<p class="p1">6/8/15,208.48</p>
+<p class="p1">6/5/15,209.77</p>
+<p class="p1">6/4/15,210.13</p>
+<p class="p1">6/3/15,211.92</p>
+<p class="p1">6/2/15,211.36</p>
+<p class="p1">6/1/15,211.57`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/**</p>
+<p class="p1"><span class="Apple-converted-space">         </span>* Parses the raw CSV text data into the format required for the backtest.</p>
+<p class="p1"><span class="Apple-converted-space">         </span>* @param {string} csvText The raw CSV string.</p>
+<p class="p1"><span class="Apple-converted-space">         </span>*/</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function loadRealData(csvText) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const parsedData = [];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Correctly split the multiline string by the newline character.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const lines = csvText.trim().split('\n');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Start from 1 to skip the header row</p>
+<p class="p1"><span class="Apple-converted-space">            </span>for (let i = 1; i &lt; lines.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const parts = lines[i].split(',');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (parts.length &gt;= 2) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const dateStr = parts[0].trim();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const priceStr = parts[1].trim();</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (dateStr &amp;&amp; priceStr) {</p>
+<p class="p1"><span class="Apple-converted-space">                         </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>const date = parseDate(dateStr);</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>const close = parseFloat(priceStr);</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>if (date &amp;&amp; !isNaN(close)) {</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>parsedData.push({</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>date: date.toISOString().split('T')[0], // Format as YYYY-MM-DD</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>close: close</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>console.warn(`Could not parse row: ${lines[i]}`, e);</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// The data is newest-to-oldest, so we need to reverse it for chronological order</p>
+<p class="p1"><span class="Apple-converted-space">            </span>historicalData = parsedData.reverse();</p>
+<p class="p1"><span class="Apple-converted-space">             </span>if(historicalData.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>console.error("Failed to load historical data. The application may not function correctly.");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>addLogMessage("CRITICAL ERROR: Could not load market data.", "sell");</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>console.log(`Loaded ${historicalData.length} days of real market data.`);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/**</p>
+<p class="p1"><span class="Apple-converted-space">         </span>* Parses a date string from various formats (MM/DD/YYYY, M/D/YY) into a Date object.</p>
+<p class="p1"><span class="Apple-converted-space">         </span>* @param {string} dateString The date string to parse.</p>
+<p class="p1"><span class="Apple-converted-space">         </span>* @returns {Date} A Date object.</p>
+<p class="p1"><span class="Apple-converted-space">         </span>*/</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function parseDate(dateString) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const parts = dateString.split('/');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const month = parseInt(parts[0], 10) - 1; // Month is 0-indexed</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const day = parseInt(parts[1], 10);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>let year = parseInt(parts[2], 10);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Handle two-digit years (e.g., '15' for 2015)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (year &lt; 100) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>year += 2000;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return new Date(year, month, day);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Core Functions (initializeChart, indicators, etc.) ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function initializeChart() { if (equityChart) equityChart.destroy(); equityChart = new Chart(dom.chartCanvas.getContext('2d'), { type: 'line', data: { labels: [], datasets: [ { label: 'Player Strategy', data: [], borderColor: '#00ffff', backgroundColor: 'rgba(0, 255, 255, 0.1)', borderWidth: 2, pointRadius: 0, tension: 0.1, fill: true }, { label: 'Benchmark', data: [], borderColor: '#f87171', backgroundColor: 'rgba(248, 113, 113, 0.1)', borderWidth: 2, pointRadius: 0, tension: 0.1, fill: true } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { type: 'time', time: { unit: 'year' }, grid: { display: false }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#94a3b8' } } }, plugins: { legend: { position: 'top', labels: { color: '#e2e8f0' } } } } }); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const indicators = { sma: (data, period) =&gt; { const values = []; for (let i = period - 1; i &lt; data.length; i++) { const sum = data.slice(i - period + 1, i + 1).reduce((acc, val) =&gt; acc + val.close, 0); values[i] = sum / period; } return values; }, ema: (data, period) =&gt; { const values = new Array(data.length).fill(null); const k = 2 / (period + 1); const firstValidIndex = data.findIndex(d =&gt; d.close != null); if (firstValidIndex === -1 || data.length &lt; firstValidIndex + period) return values; let ema = data.slice(firstValidIndex, firstValidIndex + period).reduce((acc, val) =&gt; acc + val.close, 0) / period; values[firstValidIndex + period - 1] = ema; for (let i = firstValidIndex + period; i &lt; data.length; i++) { if (data[i].close != null) { ema = (data[i].close * k) + (ema * (1 - k)); } values[i] = ema; } return values; }, rsi: (data, period) =&gt; { const values = []; let gains = [], losses = []; for (let i = 1; i &lt; data.length; i++) { const change = data[i].close - data[i - 1].close; gains.push(change &gt; 0 ? change : 0); losses.push(change &lt; 0 ? -change : 0); } let avgGain = gains.slice(0, period).reduce((a, b) =&gt; a + b, 0) / period; let avgLoss = losses.slice(0, period).reduce((a, b) =&gt; a + b, 0) / period; values[period] = 100 - (100 / (1 + (avgGain / avgLoss || 1))); for (let i = period + 1; i &lt; data.length; i++) { avgGain = ((avgGain * (period - 1)) + gains[i - 1]) / period; avgLoss = ((avgLoss * (period - 1)) + losses[i - 1]) / period; values[i] = 100 - (100 / (1 + (avgGain / avgLoss || 1))); } return values; }, macd: (data, fast, slow, signal) =&gt; { const emaFast = indicators.ema(data, fast); const emaSlow = indicators.ema(data, slow); const macdLine = emaSlow.map((val, i) =&gt; (emaFast[i] != null &amp;&amp; val != null) ? emaFast[i] - val : null); const signalData = macdLine.map(v =&gt; ({ close: v })); const signalLine = indicators.ema(signalData, signal); return { macdLine, signalLine }; } };</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function runBacktest(data, weapons) { const results = { playerEquity: [10000], bossEquity: [10000], signals: [] }; let position = 0, cash = 10000, shares = 0; const indicatorData = {}; let longestPeriod = 0; if (weapons.has('sma')) { const p = weapons.get('sma'); indicatorData.smaFast = indicators.sma(data, p.fast); indicatorData.smaSlow = indicators.sma(data, p.slow); longestPeriod = Math.max(longestPeriod, p.slow); } if (weapons.has('rsi')) { const p = weapons.get('rsi'); indicatorData.rsi = indicators.rsi(data, p.period); longestPeriod = Math.max(longestPeriod, p.period); } if (weapons.has('macd')) { const p = weapons.get('macd'); const { macdLine, signalLine } = indicators.macd(data, p.fast, p.slow, p.signal); indicatorData.macdLine = macdLine; indicatorData.macdSignalLine = signalLine; longestPeriod = Math.max(longestPeriod, p.slow + p.signal); } for (let i = 1; i &lt; data.length; i++) { results.bossEquity.push(results.bossEquity[i-1] * (data[i].close / data[i - 1].close)); if (i &gt;= longestPeriod) { let buyConditions = []; let sellConditions = []; if (weapons.has('sma')) { buyConditions.push(indicatorData.smaFast[i] &gt; indicatorData.smaSlow[i] &amp;&amp; indicatorData.smaFast[i-1] &lt;= indicatorData.smaSlow[i-1]); sellConditions.push(indicatorData.smaFast[i] &lt; indicatorData.smaSlow[i] &amp;&amp; indicatorData.smaFast[i-1] &gt;= indicatorData.smaSlow[i-1]); } if (weapons.has('rsi')) { const p = weapons.get('rsi'); buyConditions.push(indicatorData.rsi[i] &gt; p.buy &amp;&amp; indicatorData.rsi[i-1] &lt;= p.buy); sellConditions.push(indicatorData.rsi[i] &lt; p.sell &amp;&amp; indicatorData.rsi[i-1] &gt;= p.sell); } if (weapons.has('macd')) { buyConditions.push(indicatorData.macdLine[i] &gt; indicatorData.macdSignalLine[i] &amp;&amp; indicatorData.macdLine[i-1] &lt;= indicatorData.macdSignalLine[i-1]); sellConditions.push(indicatorData.macdLine[i] &lt; indicatorData.macdSignalLine[i] &amp;&amp; indicatorData.macdLine[i-1] &gt;= indicatorData.macdSignalLine[i-1]); } const isBuySignal = buyConditions.length &gt; 0 &amp;&amp; buyConditions.every(c =&gt; c === true); const isSellSignal = sellConditions.length &gt; 0 &amp;&amp; sellConditions.every(c =&gt; c === true); if (isBuySignal &amp;&amp; position === 0) { shares = cash / data[i].close; cash = 0; position = 1; results.signals.push({ day: i, type: 'buy', price: data[i].close }); } else if (isSellSignal &amp;&amp; position === 1) { cash = shares * data[i].close; shares = 0; position = 0; results.signals.push({ day: i, type: 'sell', price: data[i].close }); } } results.playerEquity.push(cash + shares * data[i].close); } return results; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function addLogMessage(message, type = 'neutral') { const p = document.createElement('p'); p.innerHTML = message; if (type === 'buy') p.classList.add('positive'); if (type === 'sell') p.classList.add('negative'); dom.battleLog.insertBefore(p, dom.battleLog.firstChild); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function triggerAnimation(element, animationClass) { element.classList.add(animationClass); element.addEventListener('animationend', () =&gt; element.classList.remove(animationClass), { once: true }); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function showFloatingText(text, color, targetElement) { const textEl = document.createElement('div'); textEl.className = 'floating-text'; textEl.textContent = text; textEl.style.color = color; const rect = targetElement.getBoundingClientRect(), containerRect = dom.gameContainer.getBoundingClientRect(); textEl.style.left = `${rect.left - containerRect.left + rect.width / 2}px`; textEl.style.top = `${rect.top - containerRect.top + rect.height / 2}px`; dom.gameContainer.appendChild(textEl); textEl.addEventListener('animationend', () =&gt; textEl.remove()); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function calculateMetrics(equityHistory) { const days = equityHistory.length; if (days &lt; 2) return { cagr: 0, mdd: 0, sharpe: 0 }; const years = days / 252; const initialEquity = equityHistory[0]; const finalEquity = equityHistory[days - 1]; const cagr = years &gt; 0.1 ? (Math.pow(finalEquity / initialEquity, 1 / years) - 1) * 100 : 0; let peak = -Infinity, maxDrawdown = 0; equityHistory.forEach(e =&gt; { if (e &gt; peak) peak = e; const dd = (e - peak) / peak; if (dd &lt; maxDrawdown) maxDrawdown = dd; }); const returns = equityHistory.slice(1).map((e, i) =&gt; (e - equityHistory[i]) / equityHistory[i]); const meanReturn = returns.reduce((a, b) =&gt; a + b, 0) / returns.length; const stdDev = Math.sqrt(returns.map(r =&gt; Math.pow(r - meanReturn, 2)).reduce((a, b) =&gt; a + b, 0) / returns.length); const sharpe = (meanReturn * 252) / (stdDev * Math.sqrt(252)) || 0; return { cagr, mdd: maxDrawdown * 100, sharpe }; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function updateMetrics(entity, equityHistory) { const metrics = calculateMetrics(equityHistory); document.getElementById(`${entity}-cagr`).textContent = `${metrics.cagr.toFixed(2)}%`; document.getElementById(`${entity}-mdd`).textContent = `${metrics.mdd.toFixed(2)}%`; document.getElementById(`${entity}-sharpe`).textContent = metrics.sharpe.toFixed(2); gameState[`${entity}Metrics`] = metrics; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function battleStep() { if (gameState.day &gt;= historicalData.length - 1) { endBattle(); return; } gameState.day++; const day = gameState.day; const playerEquity = gameState.backtestResults.playerEquity[day]; const bossEquity = gameState.backtestResults.bossEquity[day]; dom.playerHpValue.textContent = `$${playerEquity.toFixed(2)}`; dom.bossHpValue.textContent = `$${bossEquity.toFixed(2)}`; const maxEquity = Math.max(Math.max(...gameState.backtestResults.playerEquity), Math.max(...gameState.backtestResults.bossEquity)); dom.playerHpBar.style.width = `${(playerEquity / maxEquity) * 100}%`; dom.bossHpBar.style.width = `${(bossEquity / maxEquity) * 100}%`; const playerHistorySlice = gameState.backtestResults.playerEquity.slice(0, day + 1); const bossHistorySlice = gameState.backtestResults.bossEquity.slice(0, day + 1); updateMetrics('player', playerHistorySlice); updateMetrics('boss', bossHistorySlice); const signal = gameState.backtestResults.signals.find(s =&gt; s.day === day); if (signal) { if (signal.type === 'buy') { addLogMessage(`Day ${day}: BUY Signal @ $${signal.price.toFixed(2)}`, 'buy'); triggerAnimation(dom.playerAvatar, 'crit-hit'); showFloatingText('BUY', '#4ade80', dom.playerAvatar); } else { addLogMessage(`Day ${day}: SELL Signal @ $${signal.price.toFixed(2)}`, 'sell'); triggerAnimation(dom.playerAvatar, 'damaged'); showFloatingText('SELL', '#f87171', dom.playerAvatar); } } const dateLabel = historicalData[day].date; equityChart.data.labels.push(dateLabel); equityChart.data.datasets[0].data.push(playerEquity); equityChart.data.datasets[1].data.push(bossEquity); equityChart.update('none'); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function resetGame() { gameState = { ...gameState, day: 0, isBattleRunning: false, battleInterval: null, backtestResults: null, playerMetrics: null, bossMetrics: null }; dom.battleLog.innerHTML = ''; initializeChart(); updateMetrics('player', [10000]); updateMetrics('boss', [10000]); dom.playerHpValue.textContent = `$10,000.00`; dom.bossHpValue.textContent = `$10,000.00`; dom.playerHpBar.style.width = '100%'; dom.bossHpBar.style.width = '100%'; dom.analyzeBtn.classList.add('hidden'); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function startBattle() { if (gameState.isBattleRunning || gameState.selectedWeapons.size === 0) { if (gameState.selectedWeapons.size === 0) addLogMessage("Error: Select at least one weapon!", "sell"); return; } triggerMergeAnimation(); setTimeout(() =&gt; { triggerFightAnimation(); setTimeout(() =&gt; { resetGame(); gameState.isBattleRunning = true; addLogMessage("Running backtest with fused weapons..."); dom.startBtn.textContent = "Battle in Progress..."; dom.startBtn.disabled = true; setTimeout(() =&gt; { gameState.backtestResults = runBacktest(historicalData, gameState.selectedWeapons); addLogMessage(`Backtest complete. Simulating ${historicalData.length} trading days...`); gameState.battleInterval = setInterval(battleStep, BATTLE_SPEED_MS); }, 500); }, 1200); }, 800); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>async function endBattle(error = false) { clearInterval(gameState.battleInterval); gameState.isBattleRunning = false; dom.startBtn.textContent = "Weapon Fusion &amp; Battle"; dom.startBtn.disabled = false; if (error) return; equityChart.update(); updateMetrics('player', gameState.backtestResults.playerEquity); updateMetrics('boss', gameState.backtestResults.bossEquity); const playerFinal = gameState.backtestResults.playerEquity.slice(-1)[0]; const bossFinal = gameState.backtestResults.bossEquity.slice(-1)[0]; if (playerFinal &gt; bossFinal) { addLogMessage(`BATTLE WON! Final Equity: $${playerFinal.toFixed(2)} vs $${bossFinal.toFixed(2)}`, 'buy'); } else { addLogMessage(`BATTLE LOST. Final Equity: $${playerFinal.toFixed(2)} vs $${bossFinal.toFixed(2)}`, 'sell'); } dom.analyzeBtn.classList.remove('hidden'); await logBattleToServer(); await fetchLeaderboards(); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const weaponParamsHTML = { sma: `&lt;div&gt;&lt;label class="text-sm"&gt;Fast/Slow SMA&lt;/label&gt;&lt;div class="flex gap-2"&gt;&lt;input type="number" data-param="fast" value="50" class="w-full bg-slate-800 p-1 rounded text-center"&gt;&lt;input type="number" data-param="slow" value="200" class="w-full bg-slate-800 p-1 rounded text-center"&gt;&lt;/div&gt;&lt;/div&gt;`, rsi: `&lt;div&gt;&lt;label class="text-sm"&gt;Period/Buy/Sell&lt;/label&gt;&lt;div class="flex gap-2"&gt;&lt;input type="number" data-param="period" value="14" class="w-1/3 bg-slate-800 p-1 rounded text-center"&gt;&lt;input type="number" data-param="buy" value="30" class="w-1/3 bg-slate-800 p-1 rounded text-center" title="Buy when RSI crosses ABOVE this value"&gt;&lt;input type="number" data-param="sell" value="70" class="w-1/3 bg-slate-800 p-1 rounded text-center" title="Sell when RSI crosses BELOW this value"&gt;&lt;/div&gt;&lt;/div&gt;`, macd: `&lt;div&gt;&lt;label class="text-sm"&gt;Fast/Slow/Signal&lt;/label&gt;&lt;div class="flex gap-2"&gt;&lt;input type="number" data-param="fast" value="12" class="w-1/3 bg-slate-800 p-1 rounded text-center"&gt;&lt;input type="number" data-param="slow" value="26" class="w-1/3 bg-slate-800 p-1 rounded text-center"&gt;&lt;input type="number" data-param="signal" value="9" class="w-1/3 bg-slate-800 p-1 rounded text-center"&gt;&lt;/div&gt;&lt;/div&gt;` };</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function updateStrategySummary() { if (gameState.selectedWeapons.size === 0) { dom.summaryText.textContent = "Select a weapon to begin."; return; } let summary = []; if (gameState.selectedWeapons.has('sma')) { const p = gameState.selectedWeapons.get('sma'); summary.push(`SMA(${p.fast}/${p.slow})`); } if (gameState.selectedWeapons.has('rsi')) { const p = gameState.selectedWeapons.get('rsi'); summary.push(`RSI(${p.buy}/${p.sell})`); } if (gameState.selectedWeapons.has('macd')) { const p = gameState.selectedWeapons.get('macd'); summary.push(`MACD(${p.fast}/${p.slow}/${p.signal})`); } dom.summaryText.textContent = summary.join(' + '); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function updateParamUI() { dom.paramTuningDiv.innerHTML = ''; gameState.selectedWeapons.forEach((params, weapon) =&gt; { const container = document.createElement('div'); container.innerHTML = weaponParamsHTML[weapon]; container.querySelectorAll('input').forEach(input =&gt; { input.value = params[input.dataset.param]; input.addEventListener('change', (e) =&gt; { gameState.selectedWeapons.get(weapon)[e.target.dataset.param] = parseInt(e.target.value); updateStrategySummary(); }); }); dom.paramTuningDiv.appendChild(container); }); updateStrategySummary(); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dom.weaponArsenal.addEventListener('click', (e) =&gt; { const button = e.target.closest('.weapon-icon'); if (!button) return; const weapon = button.dataset.weapon; button.classList.toggle('selected'); if (button.classList.contains('selected')) { const defaultParams = {}; const tempDiv = document.createElement('div'); tempDiv.innerHTML = weaponParamsHTML[weapon]; tempDiv.querySelectorAll('input').forEach(input =&gt; defaultParams[input.dataset.param] = parseInt(input.value)); gameState.selectedWeapons.set(weapon, defaultParams); } else { gameState.selectedWeapons.delete(weapon); } updateParamUI(); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function triggerMergeAnimation() { const startBtnRect = dom.startBtn.getBoundingClientRect(); const targetX = startBtnRect.left + startBtnRect.width / 2; const targetY = startBtnRect.top + startBtnRect.height / 2; document.querySelectorAll('.weapon-icon.selected').forEach(icon =&gt; { const particle = icon.cloneNode(true); const iconRect = icon.getBoundingClientRect(); particle.classList.remove('selected'); particle.classList.add('fusion-particle'); document.body.appendChild(particle); particle.style.left = `${iconRect.left}px`; particle.style.top = `${iconRect.top}px`; particle.style.width = `${iconRect.width}px`; particle.style.height = `${iconRect.height}px`; particle.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: `translate(${targetX - iconRect.left - iconRect.width/2}px, ${targetY - iconRect.top - iconRect.height/2}px) scale(0.1)`, opacity: 0 }], { duration: 800, easing: 'ease-in-out' }); setTimeout(() =&gt; particle.remove(), 800); }); dom.startBtn.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(3)', boxShadow: '0 0 40px #00ffff' }, { filter: 'brightness(1)' }], { duration: 500, delay: 600 }); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function triggerFightAnimation() { const playerRect = dom.playerAvatar.getBoundingClientRect(); const bossRect = dom.bossAvatar.getBoundingClientRect(); const clashPointX = (bossRect.left + playerRect.right) / 2; const playerTranslateX = clashPointX - playerRect.right + playerRect.width / 2; const bossTranslateX = clashPointX - bossRect.left - bossRect.width / 2; dom.playerAvatar.style.setProperty('--fight-translate-x', `${playerTranslateX}px`); dom.playerAvatar.style.setProperty('--fight-rotate-deg', '15deg'); dom.bossAvatar.style.setProperty('--fight-translate-x', `${bossTranslateX}px`); dom.bossAvatar.style.setProperty('--fight-rotate-deg', '-15deg'); triggerAnimation(dom.playerAvatar, 'fighting'); triggerAnimation(dom.bossAvatar, 'fighting'); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>async function getAnalysisFromGemini() { /* ... same as before ... */ }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Firebase &amp; Leaderboard Logic ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>async function handleLogin() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const username = dom.usernameInput.value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (username.length &lt; 3 || !/^[a-zA-Z0-9]+$/.test(username)) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.usernameError.textContent = "Username must be &gt; 2 chars, letters &amp; numbers only.";</p>
+<p class="p1"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>dom.usernameError.textContent = "";</p>
+<p class="p1"><span class="Apple-converted-space">            </span>dom.loginBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>dom.loginBtn.textContent = "Checking...";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// CORRECTED PATH: Use the public path for checking usernames</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const userRef = doc(db, `artifacts/${appId}/public/data/users`, username.toLowerCase());</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const userSnap = await getDoc(userRef);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (userSnap.exists()) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.usernameError.textContent = "Username already taken.";</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.loginBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.loginBtn.textContent = "Join Battle";</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// This uses the same, corrected userRef</p>
+<p class="p1"><span class="Apple-converted-space">                </span>await setDoc(userRef, { username: username });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>gameState.username = username;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>sessionStorage.setItem("quantx_username", username);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.usernameDisplay.textContent = username;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.loginModal.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.appContent.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>await fetchLeaderboards();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function getStrategyId() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (gameState.selectedWeapons.size === 0) return "no_strategy";</p>
+<p class="p1"><span class="Apple-converted-space">            </span>let parts = [];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sortedWeapons = new Map([...gameState.selectedWeapons.entries()].sort());</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sortedWeapons.forEach((params, weapon) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const paramString = Object.keys(params).sort().map(key =&gt; `${key}${params[key]}`).join('-');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>parts.push(`${weapon}_${paramString}`);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return parts.join('|');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>async function logBattleToServer() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!db || !gameState.username || !gameState.playerMetrics) return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const strategyId = getStrategyId();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const logEntry = {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>username: gameState.username,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>strategyId: strategyId,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>strategySummary: dom.summaryText.textContent,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>cagr: gameState.playerMetrics.cagr,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>maxDrawdown: gameState.playerMetrics.mdd,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>sharpe: gameState.playerMetrics.sharpe,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>timestamp: serverTimestamp()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const docId = `${gameState.username}_${Date.now()}`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// CORRECTED PATH: Use the public path for battle logs to make them queryable for the leaderboard</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const battleRef = doc(db, `artifacts/${appId}/public/data/battles`, docId);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>await setDoc(battleRef, logEntry);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.log("Battle logged successfully.");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>async function fetchLeaderboards() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!db) return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>dom.leaderboardContent.innerHTML = `&lt;div class="md:col-span-3 flex justify-center items-center h-48"&gt;&lt;div class="spinner w-12 h-12 rounded-full border-4 border-slate-600"&gt;&lt;/div&gt;&lt;/div&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// CORRECTED PATH: Query the public battles collection</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const battlesCollection = collection(db, `artifacts/${appId}/public/data/battles`);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sharpeQuery = query(battlesCollection, orderBy("sharpe", "desc"), limit(20));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const cagrQuery = query(battlesCollection, orderBy("cagr", "desc"), limit(20));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const mddQuery = query(battlesCollection, orderBy("maxDrawdown", "asc"), limit(20));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [sharpeSnapshot, cagrSnapshot, mddSnapshot] = await Promise.all([getDocs(sharpeQuery), getDocs(cagrQuery), getDocs(mddQuery)]);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sharpeData = sharpeSnapshot.docs.map(doc =&gt; doc.data());</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const cagrData = cagrSnapshot.docs.map(doc =&gt; doc.data());</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const mddData = mddSnapshot.docs.map(doc =&gt; doc.data());</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>dom.leaderboardContent.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">                </span>${createLeaderboardColumn('Sharpe Slayers', sharpeData, 'sharpe', 2, '')}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>${createLeaderboardColumn('Alpha Hunters', cagrData, 'cagr', 2, '%')}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>${createLeaderboardColumn('Risk Tamers', mddData, 'maxDrawdown', 2, '%')}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function createLeaderboardColumn(title, data, key, decimals, unit) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const uniqueStrategies = new Set();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>let entries = '';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>let rank = 1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>for (const item of data) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!uniqueStrategies.has(item.strategyId) &amp;&amp; rank &lt;= 5) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>uniqueStrategies.add(item.strategyId);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const value = item[key];</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const isMdd = key === 'maxDrawdown';</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const displayValue = isMdd ? Math.abs(value) : value;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>entries += `</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="flex items-center gap-4 p-2 rounded-lg ${rank === 1 ? 'bg-cyan-900/50' : ''}"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="leaderboard-rank"&gt;${rank}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="flex-grow"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;p class="font-bold text-white"&gt;${item.username}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;p class="text-xs text-slate-400"&gt;${item.strategySummary}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="font-bold text-lg ${isMdd ? 'text-green-400' : 'text-cyan-300'}"&gt;${displayValue.toFixed(decimals)}${unit}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>rank++;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if(entries === '') entries = '&lt;p class="text-slate-400 text-center col-span-1"&gt;No battles recorded yet.&lt;/p&gt;';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>return `</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="hud-border rounded-lg p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-xl font-bold text-center text-cyan-300 mb-4"&gt;${title}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="space-y-2"&gt;${entries}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Event Listeners ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dom.startBtn.addEventListener('click', startBattle);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dom.analyzeBtn.addEventListener('click', getAnalysisFromGemini);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dom.closeModalBtn.addEventListener('click', () =&gt; dom.aiModal.style.display = 'none');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dom.loginBtn.addEventListener('click', handleLogin);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dom.usernameInput.addEventListener('keyup', (e) =&gt; { if (e.key === 'Enter') handleLogin(); });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- App Initialization ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.addEventListener('load', async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Load the real CSV data instead of generating dummy data</p>
+<p class="p1"><span class="Apple-converted-space">            </span>loadRealData(SPY_HISTORY_CSV);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Run non-Firebase setup first</p>
+<p class="p1"><span class="Apple-converted-space">            </span>resetGame();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>updateParamUI();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>addLogMessage("Welcome, Quant Brawler. Select your weapons and tune their parameters.");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// If Firebase failed to initialize, halt before auth. Error is already shown.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!db || !auth) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.appContent.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.loginModal.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Authenticate the user session</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (typeof __initial_auth_token !== 'undefined' &amp;&amp; __initial_auth_token) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>await signInWithCustomToken(auth, __initial_auth_token);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>await signInAnonymously(auth);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>console.log("Firebase Auth successful. User UID:", auth.currentUser.uid);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Check for a saved username to skip login screen</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const savedUser = sessionStorage.getItem("quantx_username");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (savedUser) {</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>gameState.username = savedUser;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>dom.usernameDisplay.textContent = savedUser;</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>dom.loginModal.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>dom.appContent.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>await fetchLeaderboards();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>// Show login modal if no username is saved</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>dom.appContent.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                   </span>dom.loginModal.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>console.error("Firebase authentication failed:", error);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.loginModal.innerHTML = `&lt;div class="hud-border rounded-lg p-8 w-11/12 max-w-md mx-auto text-center"&gt;&lt;h2 class="text-3xl font-bold text-red-500"&gt;Authentication Error&lt;/h2&gt;&lt;p class="text-slate-300 mt-2"&gt;Could not authenticate your session. Please try refreshing the page.&lt;/p&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.appContent.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>dom.loginModal.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
